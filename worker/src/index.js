@@ -1,6 +1,7 @@
 import { authorizeAdmin, isLocalHostname } from "./access.js";
 import { routeServiceRequest } from "./service-routing.js";
 import { serviceHost } from "../../site/source/scripts/service-urls.js";
+import { isEmail } from "./email.js";
 import { handleStatusRequest, queueVisit } from "./status.js";
 import { sendContactReceipt } from "./contact-receipt.js";
 import { getCanonicalSiteHostname } from "./hosts.js";
@@ -10,6 +11,7 @@ import { fetchDriveImage } from "./remote-media.js";
 import { adminMethodResponse } from "./admin-methods.js";
 import { isOnlineProjectTopic } from "../../site/source/scripts/online-project-topics.js";
 import { handleOnlineProjectMedia } from "./online-project-media.js";
+import { handleNewsPage } from "./news-pages.js";
 import {
 	NEWS_ADMIN_QUERY,
 	NEWS_PUBLIC_QUERY,
@@ -190,6 +192,7 @@ const COMMON_RESPONSE_HEADERS = Object.freeze({
 });
 
 const SITEMAP_PATHS = Object.freeze([
+	{ path: "/news/", changefreq: "weekly", priority: "0.8" },
 	{ path: "/status/", changefreq: "daily", priority: "0.4" },
 	{
 		path: "/page/gallery/",
@@ -637,12 +640,6 @@ function stripHeaderCharacters(value) {
 		.replace(/[\r\n]+/g, " ")
 		.trim()
 		.slice(0, 120);
-}
-
-function isEmail(value) {
-	return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-		String(value)
-	);
 }
 
 function toArray(value) {
@@ -2728,6 +2725,13 @@ const legacyWorker = {
 
 		const documentRedirect = canonicalDocumentRedirect(request, url);
 		if (documentRedirect) return documentRedirect;
+
+		const newsPage = await handleNewsPage(request, env);
+		if (newsPage) {
+			const response = withSiteHeaders(newsPage, url.pathname);
+			queueVisit(request, response, env, ctx);
+			return response;
+		}
 
 		if (url.pathname !== CONTACT_API_PATH) {
 			if (url.pathname.startsWith("/api/")) {

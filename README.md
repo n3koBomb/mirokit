@@ -52,7 +52,7 @@ Die folgende Tabelle nennt lokale/interne API-Pfade. Produktiv verwenden öffent
 | --- | --- | --- |
 | Startseite | `/` | HTML-Ausgangsinhalte und Content-APIs |
 | Gallery | `/page/gallery/` | `/api/v1/gallery?collection=gallery`, `/api/v1/videos` |
-| News | `/page/news/` | Gebündelte News, anschließend `/api/v1/news` |
+| News | `/news/`, `/news/<id>/` | Gebündelte News, anschließend `/api/v1/news` |
 | Interviews | `/page/interviews/` | `/api/v1/interviews` für Gespräche und Materialien |
 | Online Projects | `/page/onlineProjects/` | Gallery-Collection `online-projects` sowie `/api/v1/online-projects/media` |
 | Ansprechpartner / Impressum | `/page/contactPersons/` | Statische Profilkarten und Rechtstext-Platzhalter |
@@ -136,7 +136,9 @@ Nach Annahme der Moderationsmail läuft die Eingangsbestätigung über `ctx.wait
 
 ## Prüfungen und Betrieb
 
-Vom Repository-Stamm:
+Zuerst die Entwicklungsabhängigkeiten mit `npm ci` aus `worker/` installieren. Die Syntaxprüfung verwendet den dort versionierten HTML-Parser `parse5`.
+
+Danach vom Repository-Stamm:
 
 ```bash
 node scripts/check-js.mjs
@@ -150,7 +152,7 @@ npm test -- --run
 XDG_CONFIG_HOME=/tmp/mirokit-wrangler-config npx --no-install wrangler deploy --dry-run
 ```
 
-Die lokale Testsuite enthält 646 Tests in 20 Dateien, einschließlich der Subdomain- und Access-Verträge. Die [Testdokumentation](docs/testing.md) erklärt Abdeckung und Grenzen. Ein Test-Pass ist kein Beleg vollständiger Zweigabdeckung oder einer produktiven Cloudflare-Prüfung.
+Die lokale Testsuite enthält 735 Tests in 25 Dateien. Die [Testdokumentation](docs/testing.md) erklärt Abdeckung und Grenzen. Die Korrekturen zu den sechs CodeQL-Meldungen stehen in [docs/codeql-security-fixes.md](docs/codeql-security-fixes.md). Ein Test-Pass ist kein Beleg vollständiger Zweigabdeckung oder einer Cloudflare-Laufzeitprüfung.
 
 CI führt Syntax, Whitespace, `npm ci`, Tests und Bundle-Dry-Run aus. Dieser Workflow veröffentlicht nicht. Externe Workers-Builds-Automation kann separat existieren und muss vor einem Push geprüft werden.
 

@@ -1,6 +1,6 @@
 # Admin und API auf Subdomains
 
-Stand: 9. November 2026. Die Änderungen sind für den Branch `admin-moving-11-2026` vorbereitet. Sie richten keine produktiven Domains oder Access-Anwendungen ein und veröffentlichen nichts.
+Stand: 9. Dezember 2026. Der Branch `admin-moving-11-2026` wurde mit dem aktuellen `master` zusammengeführt. Die Änderungen richten keine produktiven Domains oder Access-Anwendungen ein und veröffentlichen nichts.
 
 ## Adressen
 
@@ -60,3 +60,13 @@ npx --no-install wrangler deploy --dry-run
 `worker/src/service-routing.test.js` prüft Hosts, die Abschaltung bisheriger Service-Adressen ohne Weiterleitung, CORS, Zugriffsgrenzen, JSON-Medienlinks, lokale URLs, Statistikzuordnung und Medien-Teilabrufe. Die bestehenden Kontakt-, Veröffentlichungs- und CRUD-Tests verwenden die neuen produktiven URLs bzw. den unveränderten lokalen Vertrag. Diese Tests und der Bundlecheck belegen keine produktive DNS-, TLS-, Access- oder Mailkonfiguration.
 
 Am 9. November 2026 wurden außerdem 16 lokale Wrangler-Laufzeitprüfungen mit der echten Asset-Bindung und signierten Test-JWTs durchgeführt. Ein Headless-Edge-Smokecheck lud acht Ansichten (Content Desk, Admin-Statistik, Startseite, News, Gallery, Interviews, Online Projects, Status) ohne unbehandelte JavaScript-Fehler und bestätigte die neuen API-Ziele. Dafür wurden HTTPS-Browseranfragen in einen isolierten lokalen Worker umgeleitet; externe Netzaufrufe waren blockiert. Fehlende D1-/R2-Bindings dienten der Prüfung der Fehlerzustände. Vollständige redaktionelle Abläufe, Firefox, Mobilbedienung und die echte Cloudflare-Access-Anmeldung bleiben vor der Freigabe in der Zielumgebung zu prüfen.
+
+## Integration mit dem aktuellen Master
+
+Die Zusammenführung erhält die permanenten News-Artikelseiten, Gallery-Direktlinks und die aktuellen CodeQL-Korrekturen. Der News-Feed nutzt auch in der neuen Magazinansicht `api.<domain>`. Der gemeinsame News-Renderer erhält beim serverseitigen Rendern den Request-Origin und bildet gespeicherte Medienpfade für Cover, verwandte Beiträge, Markdown-Bilder, Downloads und Sharing-Metadaten auf die API-Subdomain ab. Die Browser-Hydrierung nutzt denselben Vertrag. Lokale Medienpfade und statische `/public/`-Assets bleiben kompatibel; Datenmigrationen sind nicht erforderlich.
+
+Die lokale Testsuite besteht aus 735 erfolgreichen Tests in 25 Dateien. Die Integration wurde außerdem mit dem JavaScript-Syntaxcheck und einem Wrangler-Bundle-Dry-Run geprüft. Produktive DNS-, Access-, TLS-, D1-/R2- und Mailkonfiguration sind damit nicht verifiziert.
+
+Ein isolierter Firefox-Smokecheck lud neun Ansichten (Content Desk, Admin-Statistik, Startseite, News-Archiv, News-Artikel, Gallery, Interviews, Online Projects und Status). Die Anfragen nutzten die neuen Service-Hosts; Admin-Zugriffe verwendeten signierte Test-JWTs. Der lokale Node-Adapter ersetzte ausschließlich die HTMLRewriter-Metadatenpassage; externe Anfragen und Videodownloads waren blockiert. D1/R2 waren nicht verbunden, daher wurden Fehler- und Fallback-Zustände geprüft. Firefox meldete vorhandene Report-Only-CSP-Verstöße für Inline-Code und ein SVG-Object; diese sind kein Nachweis einer aktiven CSP-Blockierung.
+
+`npm audit` meldete bei der Integration 13 bestehende Entwicklungsabhängigkeitsbefunde (1 niedrig, 2 mittel, 8 hoch, 2 kritisch), darunter Vitest und Tinypool. Die vorgeschlagene Vitest-Korrektur ist ein Major-Upgrade und benötigt eine gesonderte Aktualisierung des Cloudflare-Test-Pools. Der Branch-Merge behebt diese Abhängigkeitsbefunde nicht.

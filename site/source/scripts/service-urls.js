@@ -30,6 +30,18 @@ function adminUrl(path = "/", origin = globalThis.location.origin) {
   return host ? `https://admin.${host.root}${path}` : new URL(`/admin${path}`, origin).href;
 }
 
+function publicMediaUrl(value, root) {
+  if (root && value.startsWith("/media/v1/")) return `https://api.${root}/v1/media/${value.slice(10)}`;
+  try {
+    const url = new URL(value);
+    const host = serviceHost(url.hostname);
+    if (url.protocol === "https:" && !url.port && !url.username && !url.password && host?.service === "site" && url.pathname.startsWith("/media/v1/")) {
+      return `https://api.${host.root}/v1/media/${url.pathname.slice(10)}${url.search}${url.hash}`;
+    }
+  } catch { /* Relative static paths and external URLs stay intact. */ }
+  return value;
+}
+
 // Preserve the existing storage contract when editors paste a new public URL.
 function storedMediaPath(value) {
   if (value.startsWith("/v1/media/")) return `/media/v1/${value.slice(10)}`;
@@ -43,4 +55,4 @@ function storedMediaPath(value) {
   return value;
 }
 
-export { ROOT_DOMAINS, serviceHost, apiUrl, siteUrl, adminUrl, storedMediaPath };
+export { ROOT_DOMAINS, serviceHost, apiUrl, siteUrl, adminUrl, storedMediaPath, publicMediaUrl };

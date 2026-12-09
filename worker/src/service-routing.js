@@ -1,6 +1,6 @@
 import { authorizeAdmin } from "./access.js";
 import { CSP_REPORT_ONLY } from "./security-headers.js";
-import { serviceHost } from "../../site/source/scripts/service-urls.js";
+import { serviceHost, publicMediaUrl } from "../../site/source/scripts/service-urls.js";
 
 const URL_FIELDS = new Set(["image", "src", "url", "thumbnail", "cover", "poster", "sourceUrl", "posterUrl", "imageUrl", "linkUrl"]);
 const ADMIN_FILES = new Set(["/", "/index.html", "/admin.css", "/admin.js", "/media-preview.js", "/online-project-media.js", "/status/", "/status/index.html", "/status/status.js"]);
@@ -29,18 +29,6 @@ function mapUrls(value, rewrite) {
   return Object.fromEntries(Object.entries(value).map(([key, item]) => [key,
     URL_FIELDS.has(key) && typeof item === "string" ? rewrite(item) : mapUrls(item, rewrite),
   ]));
-}
-
-function publicMediaUrl(value, root) {
-  if (value.startsWith("/media/v1/")) return `https://api.${root}/v1/media/${value.slice(10)}`;
-  try {
-    const url = new URL(value);
-    const host = serviceHost(url.hostname);
-    if (url.protocol === "https:" && !url.port && !url.username && !url.password && host?.service === "site" && url.pathname.startsWith("/media/v1/")) {
-      return `https://api.${host.root}/v1/media/${url.pathname.slice(10)}${url.search}${url.hash}`;
-    }
-  } catch { /* Relative static paths and external URLs stay intact. */ }
-  return value;
 }
 
 async function finishApiResponse(response, request, env, host, admin) {
