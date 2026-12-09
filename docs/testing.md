@@ -110,3 +110,12 @@ MIROKIT_PUPPETEER_MODULE=/tmp/mirokit-browser/node_modules/puppeteer-core \
 ```
 
 `MIROKIT_BROWSER_PATH` kann den Firefox-Pfad überschreiben. Der Lauf blockiert externe Anfragen und Videodownloads; dabei erwartete Firefox-CORS-Diagnosen für die drei CDN-Kartendateien werden separat ausgewiesen. CSP-Verletzungen und andere JavaScript-Fehler lassen die Prüfung fehlschlagen. Bei der Logo-Korrektur bestanden alle 78 Sprach-/Breitenkombinationen ohne CSP-Verletzung oder andere JavaScript-Fehler.
+
+
+## Benutzeranmeldung
+
+`src/admin-auth.test.js` prüft die Migration 0011 gegen echtes SQLite und die Requests durch das produktive Host-Routing: Login, Session, Widerruf, Ablauf, Origin-/CORS-Grenzen aller vier Domainfamilien, Owner-Rechte, Benutzerentfernung, Passwortwechsel, Versuchslimits, fehlerhafte Payloads und fehlende Speicherbindung. Produktiver Auth-Pfad: `https://api.mirokit.com/v1/auth/session`; lokal `/api/v1/auth/session`.
+
+Am 9. Dezember 2026 bestanden 748 Tests in 26 Dateien. Vier Unterprozessprüfungen scheiterten zunächst innerhalb der eingeschränkten Sandbox und bestanden bei einem erneuten Lauf mit erlaubten lokalen Unterprozessen. Die JavaScript-Syntaxprüfung (83 Skripte), `git diff --check`, Wrangler-Typgenerierung und Deployment-Dry-Run bestanden ebenfalls. Alle elf Migrationen wurden auf eine isolierte lokale D1-Datenbank unter `/tmp` angewendet.
+
+Firefox prüfte im lokalen Worker mit einem ausschließlich dort angelegten Testkonto: Weiterleitung zum Login, Anmeldung ohne Tokenprompt, Benutzeranlage in Einstellungen, Passwortwechsel mit erneuter Anmeldung und Abmelden mit anschließend verweigertem Zugriff. Die Login- und Einstellungsansichten wurden außerdem bei 390 Pixeln Breite ohne horizontales Überlaufen geprüft. Diese Prüfungen bestätigen keine produktive Access-/CORS-Konfiguration; vor dem Abschalten der bisherigen Access-Anwendung den Ablauf hinter dem vorhandenen Schutz in der Zielumgebung prüfen. [Einrichtungsanleitung](admin-login.md).

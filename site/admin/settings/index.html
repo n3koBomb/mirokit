@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+  <title>Einstellungen · MIRoKIT Redaktion</title>
+  <link rel="icon" href="/public/favicon/favicon.ico"><link rel="stylesheet" href="../account.css"><script type="module" src="settings.js"></script>
+</head>
+<body>
+  <main class="settings-layout">
+    <header class="settings-header"><a id="backToAdmin" href="../">← Zur Redaktion</a><div class="account-actions"><span id="accountName"></span><button id="accountLogout" class="secondary" type="button" hidden>Abmelden</button></div></header>
+    <p class="eyebrow">MIRoKIT · Dein Konto</p><h1>Einstellungen</h1>
+    <section class="settings-card" aria-labelledby="passwordTitle">
+      <h2 id="passwordTitle">Passwort ändern</h2><p class="muted">Verwende 14 bis 128 Zeichen. Nach dem Ändern meldest du dich auf allen Geräten neu an.</p>
+      <form id="passwordForm">
+        <label>Bisheriges Passwort<input name="currentPassword" type="password" autocomplete="current-password" required maxlength="128"></label>
+        <label>Neues Passwort<input name="password" type="password" autocomplete="new-password" required minlength="14" maxlength="128"></label>
+        <label>Neues Passwort wiederholen<input name="confirmation" type="password" autocomplete="new-password" required minlength="14" maxlength="128"></label>
+        <button type="submit">Passwort speichern</button>
+      </form>
+      <p id="passwordNotice" class="notice" role="status"></p>
+    </section>
+    <section class="settings-card" id="userManagement" hidden aria-labelledby="usersTitle">
+      <h2 id="usersTitle">Vertraute Personen</h2><p class="muted">Jedes Konto erhält einen eigenen Zugang zur Redaktion und darf Inhalte bearbeiten und veröffentlichen. Gib das Passwort persönlich weiter.</p>
+      <div id="users"></div>
+      <form id="userForm">
+        <label>Benutzername<input name="username" autocomplete="off" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="40" pattern="[a-zA-Z0-9][a-zA-Z0-9._\-]{2,39}" aria-describedby="usernameHint"></label>
+        <small id="usernameHint">3–40 Zeichen: a–z, Zahlen, Punkt, Bindestrich, Unterstrich.</small>
+        <label>Passwort für das neue Konto<input name="password" type="password" autocomplete="new-password" required minlength="14" maxlength="128"></label>
+        <button type="submit">Benutzer anlegen</button>
+      </form>
+      <p id="usersNotice" class="notice" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

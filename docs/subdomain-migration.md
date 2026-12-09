@@ -1,5 +1,8 @@
 # Admin und API auf Subdomains
 
+**Aktualisierung zur Anmeldung:** Mit `ADMIN_AUTH_MODE=password` ersetzt die [eigene Benutzeranmeldung](admin-login.md) die unten beschriebene Access-Authentifizierung. Auth-Anfragen laufen über `api.<domain>/v1/auth/*`, Content-Admin-APIs weiter über `admin.<domain>/v1/admin/*`. Die damalige Migrationsbeschreibung bleibt als Verlauf erhalten; für aktuelle Einrichtung und Access-Abschaltung gilt die Login-Anleitung.
+
+
 Stand: 9. Dezember 2026. Der Branch `admin-moving-11-2026` wurde mit dem aktuellen `master` zusammengeführt. Die Änderungen richten keine produktiven Domains oder Access-Anwendungen ein und veröffentlichen nichts.
 
 ## Adressen

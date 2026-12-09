@@ -15,7 +15,7 @@ function apiUrl(path, origin = globalThis.location.origin) {
   const host = serviceHost(new URL(origin).hostname);
   const versioned = path.replace(/^\/api\/v1(?=\/|\?|$)/, "/v1");
   if (!host) return versioned.replace(/^\/v1(?=\/|\?|$)/, "/api/v1");
-  // Admin requests use the same Access cookie as the Content Desk.
+  // Content administration stays on the admin host; /v1/auth uses the API host.
   const service = /^\/v1\/admin(?:\/|\?|$)/.test(versioned) ? "admin" : "api";
   return `https://${service}.${host.root}${versioned}`;
 }

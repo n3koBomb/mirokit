@@ -1,9 +1,10 @@
+import { handleAdminAuth } from "./admin-auth.js";
 import { authorizeAdmin } from "./access.js";
 import { CSP_REPORT_ONLY } from "./security-headers.js";
 import { serviceHost, publicMediaUrl } from "../../site/source/scripts/service-urls.js";
 
 const URL_FIELDS = new Set(["image", "src", "url", "thumbnail", "cover", "poster", "sourceUrl", "posterUrl", "imageUrl", "linkUrl"]);
-const ADMIN_FILES = new Set(["/", "/index.html", "/admin.css", "/admin.js", "/media-preview.js", "/online-project-media.js", "/status/", "/status/index.html", "/status/status.js"]);
+const ADMIN_FILES = new Set(["/", "/index.html", "/admin.css", "/admin.js", "/media-preview.js", "/online-project-media.js", "/status/", "/status/index.html", "/status/status.js", "/login/", "/login/index.html", "/login/login.js", "/account.css", "/account-session.js", "/settings/", "/settings/index.html", "/settings/settings.js"]);
 const ADMIN_SHARED_FILES = new Set(["/status/status.css", "/source/scripts/service-urls.js", "/source/scripts/online-project-topics.js"]);
 
 function reply(status, message = "Not found") {
@@ -11,6 +12,10 @@ function reply(status, message = "Not found") {
     "Content-Type": "application/json; charset=utf-8", "Cache-Control": "private, no-store",
     "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex, nofollow",
   } });
+}
+
+function loginRedirect(url, login) {
+  return new Response(null, { status: 303, headers: { Location: new URL(login, url).href, "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" } });
 }
 
 function redirect(url) {
@@ -65,8 +70,24 @@ async function finishApiResponse(response, request, env, host, admin) {
 async function routeServiceRequest(request, env, ctx, handle) {
   const url = new URL(request.url);
   const host = serviceHost(url.hostname);
-  // Local development keeps the existing single-origin paths and auth mechanism.
-  if (!host) return handle(request, env, ctx);
+  // Local development retains a single origin.
+  if (!host) {
+    if (env.ADMIN_AUTH_MODE !== "password") return handle(request, env, ctx);
+    // Password authentication is also exercised locally, without a development token.
+    if (!["localhost", "127.0.0.1"].includes(url.hostname)) return reply(404);
+    // Adapt the existing local API URL only; production uses /v1/auth/ directly.
+    const authRequest = url.pathname.startsWith("/api/v1/auth/")
+      ? rewriteRequest(request, url.pathname.slice(4))
+      : request;
+    const auth = await handleAdminAuth(authRequest, env);
+    if (auth) return auth;
+    if (url.pathname === "/admin") { url.pathname = "/admin/"; return redirect(url); }
+    if (url.pathname.startsWith("/admin/")) {
+      const publicLogin = ["/admin/login/", "/admin/login/index.html", "/admin/login/login.js", "/admin/account.css"].includes(url.pathname);
+      if (!publicLogin && !await authorizeAdmin(request, env)) return loginRedirect(url, "/admin/login/");
+    }
+    return handle(request, env, ctx);
+  }
   const path = url.pathname;
   const adminApi = /^\/(?:api\/)?v1\/admin(?:\/|$)/.test(path);
   if (host.service === "site") {
@@ -76,6 +97,7 @@ async function routeServiceRequest(request, env, ctx, handle) {
   }
   if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain", "X-Robots-Tag": "noindex, nofollow" } });
   if (host.service === "api") {
+    if (path.startsWith("/v1/auth/")) return handleAdminAuth(request, env);
     if (adminApi || !path.startsWith("/v1/")) return reply(404);
     if (request.method === "OPTIONS") {
       const origin = request.headers.get("Origin");
@@ -85,8 +107,13 @@ async function routeServiceRequest(request, env, ctx, handle) {
     const internal = path.startsWith("/v1/media/") ? `/media/v1/${path.slice(10)}` : `/api${path}`;
     return finishApiResponse(await handle(rewriteRequest(request, internal), env, ctx), request, env, host, false);
   }
-  // Access is checked for every admin route, including static and preview files.
-  if (!await authorizeAdmin(request, env)) return reply(401, "Admin authentication required");
+  const passwordMode = env.ADMIN_AUTH_MODE === "password";
+  const publicLogin = passwordMode && ["/login/", "/login/index.html", "/login/login.js", "/account.css", "/source/scripts/service-urls.js"].includes(path);
+  // Assets and private media remain protected; only the sign-in shell is public.
+  if (!publicLogin && !await authorizeAdmin(request, env)) {
+    if (passwordMode && !adminApi && ["GET", "HEAD"].includes(request.method)) return loginRedirect(url, "/login/");
+    return reply(401, "Admin authentication required");
+  }
   if (adminApi && path.startsWith("/v1/")) {
     const origin = request.headers.get("Origin");
     if (origin && origin !== url.origin) return reply(403, "Origin not allowed");

@@ -2282,3 +2282,6 @@ small.field-hint {
   .required-mark { white-space: normal; }
   .admin-shell button { max-width: 100%; overflow-wrap: anywhere; }
 }
+
+.account-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.account-actions [hidden] { display: none; }

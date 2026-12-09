@@ -1,3 +1,4 @@
+import { initAccountSession, goToLogin } from "./account-session.js";
 import { createAdminMediaPreview } from "./media-preview.js";
 import { apiUrl, adminUrl, siteUrl } from "../source/scripts/service-urls.js";
 import { OnlineProjectMediaAdmin } from "./online-project-media.js";
@@ -185,6 +186,7 @@ class AdminServices {
     this.notice.show(message, error, type);
   }
   getLocalToken() {
+    if (window.mirokitPasswordAuth) return "";
     if (!AdminConfig.isLocal || this.localToken) return this.localToken;
     this.localToken =
       window.prompt("Lokales Admin-Token eingeben:")?.trim() || "";
@@ -212,6 +214,7 @@ class AdminServices {
     try {
       body = await response.json();
     } catch { /* keep generic error */ }
+    if (response.status === 401 && window.mirokitPasswordAuth) goToLogin();
     if (!response.ok) {
       throw new Error(body.message || `Server returned ${response.status}`);
     }
@@ -3126,4 +3129,5 @@ class AdminApp {
   }
 }
 
+await initAccountSession();
 new AdminApp().start();

@@ -1,3 +1,5 @@
+import { initAccountSession, goToLogin } from "../account-session.js";
+await initAccountSession();
 import { apiUrl, adminUrl, siteUrl } from "../../source/scripts/service-urls.js";
 for (const link of document.querySelectorAll('a[href="/admin/"]')) link.href = adminUrl();
 for (const link of document.querySelectorAll('a[href^="/status/"]')) link.href = siteUrl(link.getAttribute("href"));
@@ -8,7 +10,7 @@ let cursor = null;
 let busy = false;
 let diagnosticBusy = false;
 try { token = sessionStorage.getItem("mirokitAdminToken") || ""; } catch { /* In-memory login still works. */ }
-$("statusLogin").hidden = !local;
+$("statusLogin").hidden = !local || window.mirokitPasswordAuth;
 try { document.body.classList.toggle("theme-dark", localStorage.getItem("mirokitTheme") === "dark"); } catch { /* Default theme. */ }
 
 function appendVisit(visit) {
@@ -39,7 +41,8 @@ async function load(more = false) {
       credentials: "same-origin", cache: "no-store", signal: AbortSignal.timeout(10000),
       headers: local && token ? { "X-MiroKIT-Admin-Token": token } : {},
     });
-    if (response.status === 401 || response.status === 403) throw new Error(local ? "Bitte ein gültiges lokales Admin-Token eingeben." : "Zugriff verweigert. Bitte über Cloudflare Access anmelden.");
+    if (response.status === 401 && window.mirokitPasswordAuth) goToLogin();
+    if (response.status === 401 || response.status === 403) throw new Error(local ? "Bitte ein gültiges lokales Admin-Token eingeben." : "Zugriff verweigert. Bitte erneut anmelden.");
     if (!response.ok) throw new Error("Die Aufrufdetails sind nicht verfügbar. Bitte Datenbankmigration und Verbindung prüfen.");
     const data = await response.json();
     data.visits.forEach(appendVisit);
@@ -73,7 +76,8 @@ async function loadDiagnostics() {
       credentials: "same-origin", cache: "no-store", signal: AbortSignal.timeout(10000),
       headers: local && token ? { "X-MiroKIT-Admin-Token": token } : {},
     });
-    if (response.status === 401 || response.status === 403) throw new Error(local ? "Bitte ein gültiges lokales Admin-Token eingeben." : "Zugriff verweigert. Bitte über Cloudflare Access anmelden.");
+    if (response.status === 401 && window.mirokitPasswordAuth) goToLogin();
+    if (response.status === 401 || response.status === 403) throw new Error(local ? "Bitte ein gültiges lokales Admin-Token eingeben." : "Zugriff verweigert. Bitte erneut anmelden.");
     if (!response.ok) throw new Error("Die Bot-/DNT-/GPC-Zähler sind nicht verfügbar. Bitte Migration 0010 und Datenbankverbindung prüfen.");
     const data = await response.json();
     if (!data.success) throw new Error("Die Bot-/DNT-/GPC-Zähler konnten nicht geladen werden.");

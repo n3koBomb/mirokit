@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#173b68">
+  <title>Anmelden · MIRoKIT Redaktion</title>
+  <link rel="icon" href="/public/favicon/favicon.ico"><link rel="stylesheet" href="../account.css">
+  <script type="module" src="login.js"></script>
+</head>
+<body>
+  <main class="account-layout">
+    <section class="account-card" aria-labelledby="loginTitle">
+      <div class="account-brand"><span class="account-mark" aria-hidden="true">M</span> MIRoKIT</div>
+      <p class="eyebrow">Dein Redaktionsbereich</p>
+      <h1 id="loginTitle">Willkommen zurück.</h1>
+      <p class="muted">Melde dich an, um die Inhalte der Website zu bearbeiten.</p>
+      <form id="loginForm">
+        <label for="username">Benutzername<input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="40" autofocus></label>
+        <label for="password">Passwort<input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
+        <label class="password-option"><input id="showPassword" type="checkbox"> Passwort anzeigen</label>
+        <button type="submit">Anmelden <span aria-hidden="true">&nbsp; →</span></button>
+      </form>
+      <p id="loginNotice" class="notice" role="status" aria-live="polite"></p>
+      <p class="account-footer">Zugang oder Passwort vergessen? Wende dich an die Person, die dein Konto verwaltet.</p>
+    </section>
+  </main>
+</body>
+</html>

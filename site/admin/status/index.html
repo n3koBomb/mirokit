@@ -11,7 +11,7 @@
 <body class="status-page">
   <main class="st-main">
     <div class="st-heading"><div><p class="st-kicker">MIRoKIT / REDAKTION</p><h1>Einzelne Seitenaufrufe</h1><p>Geschützte Aufrufdetails dieser Domain aus den letzten 90 Tagen. Jeder Eintrag ist eine Anfrage; Personen und wiederkehrende Besucher werden nicht identifiziert.</p></div></div>
-    <div class="st-toolbar"><nav class="st-switch" aria-label="Navigation"><a href="/admin/">← Content Desk</a><a href="/status/?view=visitors">Öffentliche Statistik ↗</a></nav><button class="st-button" id="adminStatusRefresh" type="button">Aktualisieren</button></div>
+    <div class="st-toolbar"><nav class="st-switch" aria-label="Navigation"><a href="/admin/">← Content Desk</a><a href="/status/?view=visitors">Öffentliche Statistik ↗</a></nav><span id="accountName"></span><a id="accountSettings" href="../settings/" hidden>Einstellungen</a><button class="st-button" id="accountLogout" type="button" hidden>Abmelden</button><button class="st-button" id="adminStatusRefresh" type="button">Aktualisieren</button></div>
     <p class="st-explanation">Es werden keine IP-Adressen, Namen, Besucherkennungen oder vollständigen User-Agent-Daten gespeichert. Land und Gerätetyp sind Schätzungen. Bekannte Bots und Anfragen mit DNT/GPC erscheinen separat als Tageszähler im Container unten.</p>
     <form class="st-login" id="statusLogin" hidden><label for="statusToken">Lokales Admin-Token<input type="password" id="statusToken" autocomplete="off" required /></label><button class="st-button" type="submit">Anmelden</button></form>
     <p id="adminStatusNotice" class="st-notice" role="status" aria-live="polite"></p>

@@ -71,7 +71,7 @@ cd worker
 npm ci
 ```
 
-Beim ersten Einrichten `.dev.vars.example` nach `.dev.vars` kopieren; vorhandene lokale Werte erhalten. `ADMIN_DEV_TOKEN` durch einen eigenen lokalen Wert ersetzen.
+Beim ersten Einrichten `.dev.vars.example` nach `.dev.vars` kopieren; vorhandene lokale Werte erhalten. Eigene Benutzeranmeldung ist über `ADMIN_AUTH_MODE=password` aktiviert.
 
 ```bash
 cp .dev.vars.example .dev.vars
@@ -79,7 +79,7 @@ npm run db:migrate:local
 npm run dev
 ```
 
-Website und Redaktion liegen unter `http://localhost:8787/` und `http://localhost:8787/admin/`. Im Content Desk den lokalen Token eingeben. Er wird als `mirokitAdminToken` in `sessionStorage` gespeichert und als `X-MiroKIT-Admin-Token` gesendet.
+Website und Redaktion liegen unter `http://localhost:8787/` und `http://localhost:8787/admin/`. Vor der ersten Anmeldung ein Benutzerkonto gemäß [Login-Einrichtung](docs/admin-login.md) anlegen. Danach mit Benutzername und Passwort anmelden.
 
 Die lokale Konfiguration verwendet `mirokit-database-local`, `mirokit-media-local` und den Kontakt-Rate-Limiter. Sie bindet keinen echten E-Mail-Versand; Kontaktmails benötigen eine gesonderte Versandumgebung. Lokale Turnstile-Testdaten umgehen nicht die übrige Formularvalidierung. Externe Fonts, Kartenbibliotheken, Kartendaten und Turnstile benötigen Netzwerkzugriff.
 
@@ -125,8 +125,8 @@ API-Fehler lassen in einigen Ansichten gebündelte Inhalte stehen. Eine erfolgre
 | `USE_SEND_EMAIL_RESPONSE` | Nur Eingangsbestätigung ein-/ausschalten |
 | `TURNSTILE_SECRET`, `TURNSTILE_HOSTNAMES` | Serverseitige Bot-Prüfung |
 | `ALLOWED_ORIGINS` | Exakte Website-Origins für Kontaktprüfung und öffentliche API-CORS |
-| `ACCESS_TEAM_DOMAIN`, `ACCESS_AUDIENCE`, `ACCESS_ADMIN_EMAILS` | Access-JWT und Admin-Allowlist |
-| `ADMIN_DEV_TOKEN` | Nur lokale Admin-Authentifizierung |
+| `ADMIN_AUTH_MODE` | `password`: eigene Konten, Sitzungscookie; [Einrichtung](docs/admin-login.md) |
+| `ACCESS_TEAM_DOMAIN`, `ACCESS_AUDIENCE`, `ACCESS_ADMIN_EMAILS`, `ADMIN_DEV_TOKEN` | Nur alter Zugang, im Passwortmodus ignoriert |
 
 `.dev.vars` wirkt lokal. Produktive Werte müssen in der tatsächlichen Zielumgebung eingerichtet sein. Die Produktionsdatei nennt die vier Apex-Domains `mirokit.com`, `mirokit.ru`, `ligamirokit.com`, `ligamirokit.ru` und jeweils ihre `admin.`-/`api.`-Subdomains sowie die Speicher `mirokit-database` und `mirokit-media`. Die Host-Allowlist kennt zusätzlich `www`; daraus folgt keine eingerichtete `www`-Route.
 

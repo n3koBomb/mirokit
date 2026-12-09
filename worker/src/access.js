@@ -1,3 +1,5 @@
+import { sessionIdentity } from "./admin-auth.js";
+
 const ACCESS_JWKS_CACHE = new Map();
 const ACCESS_JWKS_TTL_MS = 60 * 60 * 1000;
 const ACCESS_JWKS_REFRESH_COOLDOWN_MS = 30 * 1000;
@@ -93,6 +95,10 @@ async function verifyAccessJwt(token, env) {
 
 async function authorizeAdmin(request, env) {
 	const url = new URL(request.url);
+	if (env.ADMIN_AUTH_MODE === "password") {
+		if (!["GET", "HEAD"].includes(request.method) && request.headers.get("Origin") !== url.origin) return null;
+		return sessionIdentity(request, env);
+	}
 	const localToken = String(env.ADMIN_DEV_TOKEN || "");
 	if (isLocalHostname(url.hostname) && localToken) {
 		if (request.headers.get("X-MiroKIT-Admin-Token") === localToken) {

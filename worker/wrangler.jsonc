@@ -101,6 +101,7 @@
       }
    ],
    "vars": {
+      "ADMIN_AUTH_MODE": "password",
       "MAIL_TO": "mirokit2025@gmail.com",
       "ALLOWED_ORIGINS": "https://mirokit.com,https://www.mirokit.com,https://mirokit.ru,https://www.mirokit.ru,https://ligamirokit.com,https://www.ligamirokit.com,https://ligamirokit.ru,https://www.ligamirokit.ru",
       "TURNSTILE_HOSTNAMES": "mirokit.com,mirokit.ru,ligamirokit.com,ligamirokit.ru"

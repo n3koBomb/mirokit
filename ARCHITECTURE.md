@@ -101,6 +101,10 @@ Landingpage-Skripte laden Sprache, News-Ausgangsdaten und Hauptinteraktionen; Fo
 
 Status und Online-Medien unterstützen derzeit nur `GET`, kein `HEAD`. Die übrigen Content-Handler akzeptieren `HEAD`; HTTP-Laufzeitsemantik gesondert prüfen. Unbekannte `/api/`-Pfade liefern `404`.
 
+## Benutzeranmeldung
+
+Mit `ADMIN_AUTH_MODE=password` prüfen `access.js` und `admin-auth.js` D1-Sitzungen. Benutzer und gesalzene Passwort-Hashes, Sitzungen und Versuchslimits liegen in Migration `0011_admin_accounts.sql`. Authentifizierungsanfragen gehen an `api.<domain>/v1/auth/*`, die Content-APIs bleiben auf dem Admin-Host. Nur die Login-Oberfläche und ihre Abhängigkeiten sind anonym verfügbar. [Betrieb, Cookie-/CORS-Vertrag und Umstellung](docs/admin-login.md). Die frühere Access-/Dev-Token-Anmeldung bleibt ausschließlich als expliziter Rückfall bei abgeschaltetem Passwortmodus bestehen.
+
 ## Admin-Verträge
 
 Content-Handler prüfen Identität, den Methodenvertrag und bei vorhandener schreibender `Origin` den gleichen Ursprung. Status- und Medienvorschau-Routen prüfen ihre Methoden selbst. Fehlende Origin ist für authentifizierte Nicht-Browser-Clients nicht grundsätzlich verboten. Methodenzulassung allein bestätigt weder gültige Identität noch gültige Nutzdaten.

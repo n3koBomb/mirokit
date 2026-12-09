@@ -12,7 +12,7 @@ Stand: **9. November 2026**. Produktiv liegt die Redaktion unter `https://admin.
 | `online-project-media.js` | Video-/PDF-Editor und lokale PDF.js-Vorschau |
 | `status/index.html`, `status/status.js` | Aufrufdetails und getrennte Diagnosegruppen |
 
-Den lokalen Worker aus `worker/` mit `npm run dev` starten. Ein statischer Server stellt keine Admin-APIs bereit. Auf localhost/127.0.0.1 den konfigurierten `ADMIN_DEV_TOKEN` eingeben; er wird pro Browsersitzung als `mirokitAdminToken` gespeichert. Produktiv sind Access-JWT und E-Mail-Allowlist erforderlich. Access muss den gesamten `admin.<domain>`-Host schützen, einschließlich `/v1/admin/*` und aller Assets.
+Die Anmeldung erfolgt mit eigenem Benutzernamen und Passwort. Unter **Einstellungen** Passwort ändern und als Kontoverwaltung Zugänge für vertraute Personen anlegen/entfernen; **Abmelden** beendet die Sitzung. [Ersteinrichtung, Auth-API, Cloudflare-Umstellung und Passwort-Reset](../../docs/admin-login.md). Den lokalen Worker aus `worker/` mit `npm run dev` starten; ein statischer Server stellt keine Admin-APIs bereit.
 
 CSS/JS liegen produktiv auf der Admin-Hostwurzel, lokal unter `/admin/`; Favicons unter `/public/favicon/`. Gespeicherte relative Bilder beziehen sich auf die öffentliche Websitewurzel. Die folgenden API-Pfade beschreiben die internen/lokalen Handler: produktiv wird aus `/api/v1/admin/...` derselbe Pfad unter `/v1/admin/...` auf dem Admin-Host. Tokens gehören weder in URLs noch an fremde Medienhosts.
 
@@ -89,7 +89,7 @@ Direktlinks: `/page/onlineProjects/?topic=drawing&lang=de`, mit `media=videos` o
 
 ## Private Vorschauen und Dateigrenzen
 
-Eigene R2-Medien werden über `/api/v1/admin/media/<key>` geladen. Lokal lädt der Helper die vollständigen Bytes mit Header-Token und erzeugt eine Blob-URL; bei großen Videos entsprechend Speicher-/Ladezeit einplanen. Produktiv wird direkt über Access gestreamt, mit Byte-Ranges. Alte Blob-URLs werden bei Ersatz verworfen.
+Eigene R2-Medien werden über `/api/v1/admin/media/<key>` geladen. Lokal lädt der Helper die vollständigen Bytes mit Header-Token und erzeugt eine Blob-URL; bei großen Videos entsprechend Speicher-/Ladezeit einplanen. Produktiv wird direkt mit dem Sitzungscookie gestreamt, mit Byte-Ranges. Alte Blob-URLs werden bei Ersatz verworfen.
 
 Allgemeine Bilder und konventionelle Poster sind auf 8 MiB begrenzt; Online-Medien-Poster auf 2 MiB. MiB entspricht den im Code verwendeten Vielfachen von `1024 * 1024`; die UI bezeichnet diese Grenzen teils als MB. Nicht alle Uploadwege führen dieselbe Signaturprüfung aus.
 
