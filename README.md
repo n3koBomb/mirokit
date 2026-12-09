@@ -152,9 +152,9 @@ npm test -- --run
 XDG_CONFIG_HOME=/tmp/mirokit-wrangler-config npx --no-install wrangler deploy --dry-run
 ```
 
-Die lokale Testsuite enthält 735 Tests in 25 Dateien. Die [Testdokumentation](docs/testing.md) erklärt Abdeckung und Grenzen. Die Korrekturen zu den sechs CodeQL-Meldungen stehen in [docs/codeql-security-fixes.md](docs/codeql-security-fixes.md). Ein Test-Pass ist kein Beleg vollständiger Zweigabdeckung oder einer Cloudflare-Laufzeitprüfung.
+Die lokale Testsuite enthält 735 Node-Tests in 25 Dateien sowie neun workerd-Routingtests. Die [Testdokumentation](docs/testing.md) erklärt Abdeckung und Grenzen. Die Korrekturen zu den sechs CodeQL-Meldungen stehen in [docs/codeql-security-fixes.md](docs/codeql-security-fixes.md). Ein Test-Pass ist kein Beleg vollständiger Zweigabdeckung oder einer Cloudflare-Laufzeitprüfung.
 
-CI führt Syntax, Whitespace, `npm ci`, Tests und Bundle-Dry-Run aus. Dieser Workflow veröffentlicht nicht. Externe Workers-Builds-Automation kann separat existieren und muss vor einem Push geprüft werden.
+CI führt Syntax, Whitespace, `npm ci`, Abhängigkeitsaudit, Node-/workerd-Tests und Bundle-Dry-Run aus. Dieser Workflow veröffentlicht nicht. Externe Workers-Builds-Automation kann separat existieren und muss vor einem Push geprüft werden.
 
 Produktive Migrationen, Seeds, Secrets, Access-Policies, Bucket-Regeln und Deployments sind gezielte Betriebsaktionen nach Prüfung und Freigabe. Referenzbefehle aus `worker/` sind `npm run db:migrate:remote` und `npm run deploy`; sie werden nicht für Dokumentationsarbeiten ausgeführt. Direkte öffentliche R2-Endpunkte müssen ausgeschlossen sein, damit der Worker-Veröffentlichungsschutz wirksam bleibt.
 

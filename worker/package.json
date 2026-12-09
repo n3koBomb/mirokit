@@ -7,16 +7,17 @@
     "dev": "wrangler dev --config wrangler.local.jsonc",
     "start": "wrangler dev --config wrangler.local.jsonc",
     "test": "vitest --pool=threads",
-    "test:workers": "vitest --pool=workers",
+    "test:workers": "vitest --config vitest.workers.config.mjs",
     "db:migrate:local": "wrangler d1 migrations apply mirokit-database-local --local --config wrangler.local.jsonc",
     "db:migrate:remote": "wrangler d1 migrations apply mirokit-database --remote",
-    "seed:news": "node scripts/seed-news.mjs"
+    "seed:news": "node scripts/seed-news.mjs",
+    "audit": "npm audit --audit-level=low"
   },
   "devDependencies": {
-    "@cloudflare/vitest-pool-workers": "^0.12.4",
-    "@vitest/ui": "^3.2.7",
+    "@cloudflare/vitest-plugin": "1.11.1",
+    "@vitest/ui": "5.1.2",
     "parse5": "8.1.1",
-    "vitest": "~3.2.7",
-    "wrangler": "^4.153.0"
+    "vitest": "5.1.2",
+    "wrangler": "4.172.1"
   }
 }

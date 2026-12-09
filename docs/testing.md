@@ -17,10 +17,12 @@ git diff --check
 npm ci
 npm test -- --run
 npm test -- --run src/media.test.js
-npm test -- --run --reporters=dot
+npm test -- --run --reporter=dot
+npm run test:workers -- --run
+npm run audit
 ```
 
-`npm test` verwendet `vitest --pool=threads`; ohne `--run` bleibt Vitest im Watch-Modus. Der Konfigurationsstand wählt den ausführlichen Reporter, `--reporters=dot` überschreibt ihn für einen kompakten Lauf. `@vitest/ui` ist eine Entwicklungsabhängigkeit; eine optionale lokale Oberfläche kann mit `npm test -- --ui` geöffnet werden. Ein eigener `test:ui`-Befehl ist nicht definiert.
+`npm test` verwendet `vitest --pool=threads`; ohne `--run` bleibt Vitest im Watch-Modus. Der Konfigurationsstand wählt den ausführlichen Reporter, `--reporter=dot` überschreibt ihn für einen kompakten Lauf. `@vitest/ui` ist eine Entwicklungsabhängigkeit; eine optionale lokale Oberfläche kann mit `npm test -- --ui` geöffnet werden. Ein eigener `test:ui`-Befehl ist nicht definiert.
 
 `worker/html/` enthält im vorliegenden Arbeitsstand einen generierten Vitest-Bericht. Er gehört weder zum Worker-Einstieg noch zum Static-Assets-Verzeichnis `site/` und ist kein Anwendungscode. Der derzeitige Vitest-Konfigurationsstand definiert selbst keinen HTML-Reporter; das Vorhandensein des Ordners macht ihn nicht zu einem reproduzierbaren Build-Schritt.
 
@@ -71,7 +73,7 @@ XDG_CONFIG_HOME=/tmp/mirokit-wrangler-config npx --no-install wrangler deploy --
 
 Ein Bundle-Dry-Run prüft Zusammenstellung und Konfiguration, führt aber keine reale Anfrage, Migration, Access-Anmeldung oder Mailzustellung aus.
 
-`npm run test:workers -- --run` wählt alternativ den Workers-Pool. Die gesamte Suite ist dafür derzeit nicht portabel: Node-spezifische Testmodule, insbesondere `node:sqlite`, gehören zum dokumentierten Thread-Pool-Weg. Kein erfolgreicher Workers-Pool-Lauf wird behauptet. Cloudflare beschreibt die Laufzeitintegration in der [Vitest-Dokumentation](https://developers.cloudflare.com/workers/testing/vitest-integration/).
+`npm run test:workers -- --run` verwendet `vitest.workers.config.mjs`, das aktuelle `@cloudflare/vitest-plugin` und eine eigene Konfiguration unter `test/workers/`. Dort laufen neun Routing-/CSP-Prüfungen mit echtem workerd und Static Assets. `envDir` und Wrangler-Konfiguration liegen im Testverzeichnis, damit lokale `.dev.vars` die Testwerte nicht überschreiben. Remote-Bindings sind deaktiviert; produktive Bindings und Credentials sind nicht konfiguriert. Die 735 Node-/SQLite-Tests bleiben in `vitest.config.mjs` beim Thread-Pool und werden nicht in workerd ausgeführt. Cloudflare beschreibt die Laufzeitintegration in der [Vitest-Dokumentation](https://developers.cloudflare.com/workers/testing/vitest-integration/).
 
 ## Browser- und Produktionsgrenzen
 
@@ -91,3 +93,7 @@ dieser Build, ESLint und der i18n-Check mit Warnungen; der Web-Typecheck
 scheitert weiterhin an nicht auflösbarem `@mirokit/shared` (vorhandener Workspace-Symlink zeigt auf einen alten Pfad), Folge-Typfehlern und der `test`-Eigenschaft in `vite.config.ts`. Alle drei Webtestsuiten
 brechen beim Import an nicht verfügbarem `localStorage` ab. Details und
 Befehle stehen im [Audit](repository-audit.md#ignorierter-react-express-prototyp).
+
+## Sicherheitsaktualisierung vom 9. Dezember 2026
+
+Vitest und UI verwenden 5.1.2, das Cloudflare-Plugin 1.11.1 und Wrangler 4.172.1. `npm run audit` prüft alle Abhängigkeiten ab Schweregrad niedrig und läuft auch in CI. Die ursprünglichen 13 Paketbefunde wurden durch die aktualisierten direkten und transitiven Abhängigkeiten behoben; der aktuelle Audit meldet null Schwachstellen. Die [Aufarbeitung](dependency-security-fixes.md) dokumentiert die Änderungen und Browserprüfung.

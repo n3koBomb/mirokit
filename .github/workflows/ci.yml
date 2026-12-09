@@ -35,6 +35,9 @@ jobs:
       - name: Install locked Worker dependencies
         working-directory: worker
         run: npm ci
+      - name: Audit locked dependencies
+        working-directory: worker
+        run: npm run audit
       - name: Check JavaScript syntax
         run: node scripts/check-js.mjs
       - name: Check changed lines for whitespace errors
@@ -50,6 +53,9 @@ jobs:
       - name: Run tests
         working-directory: worker
         run: npm test -- --run
+      - name: Test routing in the Workers runtime
+        working-directory: worker
+        run: npm run test:workers -- --run
       - name: Validate Worker bundle locally (no deployment)
         working-directory: worker
         run: npx --no-install wrangler deploy --dry-run

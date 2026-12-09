@@ -184,7 +184,7 @@ Die folgenden Gruppen bilden zusammen die eigene Anwendung. Jede Datei ist über
 | SQL | Alle zehn Dateien in `worker/migrations/`, einschließlich Ausgangsdaten und Statusmigrationen |
 | Tests | Alle `worker/src/*.test.js` und `worker/test/helpers/database.js` |
 | Tools | `scripts/check-js.mjs`, `worker/scripts/seed-news.mjs`, `worker/scripts/check-online-project-media.mjs` |
-| Paket | `worker/package.json`, Lockfile, `vitest.config.js`; Node-/Thread-/UI-Verträge |
+| Paket | `worker/package.json`, Lockfile, `vitest.config.mjs` und `vitest.workers.config.mjs`; Node-/Thread-/UI-Verträge |
 | Wrangler | Produktions-, Lokal- und News-Binding-Beispielkonfiguration, `.dev.vars.example` |
 | Git/CI | Root-/Worker-Ignore-Dateien, CODEOWNERS, Dependabot und CI-Workflow |
 | Statische Auslieferung | `.assetsignore`, `_headers`, `_redirects`, `robots.txt`, `sitemap.xml`, `404.html`, `security.txt` und Manifest |
