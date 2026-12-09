@@ -1,3 +1,4 @@
+import { apiUrl } from "./service-urls.js";
 import { MIRoKIT_NEWS } from "./news-data.js";
 import { newsImage, installNewsImageFallback, newsHref, newsIndexHref, publicNews, parseNewsSummary as parseSharedNewsSummary, newsExtraMarkup, installNewsExtras, newsCategoryMarkup } from "./news-presentation.js";
 /* eslint-disable no-undef */
@@ -523,7 +524,7 @@ renderNewsViews();
 
 async function loadRemoteNews() {
    try {
-      const response = await fetch("/api/v1/news", { headers: { Accept: "application/json" }, cache: "no-store" });
+      const response = await fetch(apiUrl("/v1/news"), { headers: { Accept: "application/json" }, cache: "no-store" });
       if (!response.ok) throw new Error(`News API returned ${response.status}`);
       const payload = await response.json();
       if (!Array.isArray(payload.news)) throw new Error("News API returned invalid data");
@@ -537,7 +538,7 @@ async function loadRemoteNews() {
 async function loadRemotePartners() {
    if (!partnersRemote || !partnersStatic) return;
    try {
-      const response = await fetch("/api/v1/partners", { headers: { Accept: "application/json" }, cache: "no-store" });
+      const response = await fetch(apiUrl("/v1/partners"), { headers: { Accept: "application/json" }, cache: "no-store" });
       if (!response.ok) throw new Error(`Partners API returned ${response.status}`);
       const payload = await response.json();
       if (!Array.isArray(payload.partners)) throw new Error("Partners API returned invalid data");
@@ -857,7 +858,7 @@ function renderRemoteProjects() {
 async function loadRemoteProjects() {
    if (!projectsCurrentGrid || !projectsPastGrid) return;
    try {
-      const response = await fetch("/api/v1/projects", { headers: { Accept: "application/json" }, cache: "no-store" });
+      const response = await fetch(apiUrl("/v1/projects"), { headers: { Accept: "application/json" }, cache: "no-store" });
       if (!response.ok) throw new Error(`Projects API returned ${response.status}`);
       const payload = await response.json();
       if (!Array.isArray(payload.projects)) throw new Error("Projects API returned invalid data");

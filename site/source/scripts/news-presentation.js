@@ -1,3 +1,5 @@
+import { serviceHost, publicMediaUrl } from "./service-urls.js";
+
 // Shared by the public browser views and the Worker's article renderer.
 export const NEWS_COPY = {
   de: {
@@ -68,10 +70,10 @@ export function newsSummary(item, lang) {
   return { teaser: summary, extra: sectionExtra };
 }
 
-export function newsExtraMarkup(extra, lang, article = false) {
+export function newsExtraMarkup(extra, lang, article = false, origin) {
   if (!String(extra || "").trim()) return "";
   const title = escapeNews(NEWS_COPY[lang]?.extraTitle || NEWS_COPY.en.extraTitle);
-  const text = articleContent(extra.split(/\n\s*\n/), lang);
+  const text = articleContent(extra.split(/\n\s*\n/), lang, origin);
   return `<details class="news-extra"><summary title="${title}"><span class="news-extra-symbol" aria-hidden="true">!</span><span class="${article ? "news-extra-label" : "sr-only"}">${title}</span>${article ? '<span class="news-extra-chevron" aria-hidden="true">⌄</span>' : ""}</summary><div class="news-extra-panel">${article ? "" : `<strong class="news-extra-title">${title}</strong>`}<div class="news-extra-text">${text}</div></div></details>`;
 }
 
@@ -103,16 +105,16 @@ export function publicNews(items, now = new Date()) {
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.id.localeCompare(b.id));
 }
 
-export function newsMedia(value) {
+export function newsMedia(value, origin = globalThis.location?.origin) {
   const source = String(value || "").trim().replace(/^(?:\.\/|\/site\/|site\/)?public\//, "/public/");
-  if (/^\/(?:public|media\/v1)\//.test(source) && !source.includes("..") && !/[\\\r\n]/.test(source)) return source;
-  try { const url = new URL(source); return url.protocol === "https:" ? url.href : ""; } catch { return ""; }
+  if (/^\/(?:public|media\/v1)\//.test(source) && !source.includes("..") && !/[\\\r\n]/.test(source)) return publicMediaUrl(source, origin && serviceHost(new URL(origin).hostname)?.root);
+  try { const url = new URL(source); return url.protocol === "https:" ? publicMediaUrl(url.href, origin && serviceHost(new URL(origin).hostname)?.root) : ""; } catch { return ""; }
 }
 
-export function newsLink(value) {
+export function newsLink(value, origin = globalThis.location?.origin) {
   const source = String(value || "").trim();
-  if (/^\/(?!\/)/.test(source) && !/[\\\r\n]/.test(source) && !source.includes("..")) return source;
-  try { const url = new URL(source); return url.protocol === "https:" ? url.href : ""; } catch { return ""; }
+  if (/^\/(?!\/)/.test(source) && !/[\\\r\n]/.test(source) && !source.includes("..")) return publicMediaUrl(source, origin && serviceHost(new URL(origin).hostname)?.root);
+  try { const url = new URL(source); return url.protocol === "https:" ? publicMediaUrl(url.href, origin && serviceHost(new URL(origin).hostname)?.root) : ""; } catch { return ""; }
 }
 
 export function newsDate(value, lang) {
@@ -138,47 +140,47 @@ export function newsImageKind(item, lang, cover = false) {
   return item.category === "photo" || item.category === "interview" ? "photo" : "poster";
 }
 
-export function newsImage(item, lang, eager = false, kind = "") {
-  const source = newsMedia(item.image);
+export function newsImage(item, lang, eager = false, kind = "", origin) {
+  const source = newsMedia(item.image, origin);
   return `<span class="nw-media${source ? "" : " is-missing"}${kind ? ` nw-image--${escapeNews(kind)}` : ""}">${source ? `<img src="${escapeNews(source)}" alt="${escapeNews(newsText(item, "alt", lang))}" loading="${eager ? "eager" : "lazy"}" decoding="async" />` : ""}<span class="nw-image-fallback"${source ? " hidden" : ""}>${escapeNews(NEWS_COPY[lang].noImage)}</span></span>`;
 }
 
-export function newsCard(item, lang, featured = false) {
+export function newsCard(item, lang, featured = false, origin) {
   const copy = NEWS_COPY[lang];
-  return `<article class="nw-card${featured ? " nw-card-featured" : ""}"><a class="nw-card-link" href="${escapeNews(newsHref(item, lang))}">${newsImage(item, lang, featured)}<div class="nw-card-body"><div class="nw-meta">${newsCategoryMarkup(item, lang)}<time datetime="${item.publishedAt}">${escapeNews(newsDate(item.publishedAt, lang))}</time></div><h2>${escapeNews(newsText(item, "title", lang))}</h2><p>${escapeNews(newsSummary(item, lang).teaser)}</p><span class="nw-read">${escapeNews(copy.read)} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></div></a></article>`;
+  return `<article class="nw-card${featured ? " nw-card-featured" : ""}"><a class="nw-card-link" href="${escapeNews(newsHref(item, lang))}">${newsImage(item, lang, featured, "", origin)}<div class="nw-card-body"><div class="nw-meta">${newsCategoryMarkup(item, lang)}<time datetime="${item.publishedAt}">${escapeNews(newsDate(item.publishedAt, lang))}</time></div><h2>${escapeNews(newsText(item, "title", lang))}</h2><p>${escapeNews(newsSummary(item, lang).teaser)}</p><span class="nw-read">${escapeNews(copy.read)} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></div></a></article>`;
 }
 
-function inlineText(source, depth = 0) {
+function inlineText(source, depth = 0, origin) {
   if (depth > 6) return escapeNews(source);
   const pattern = /\[([^\]\n]+)\]\(([^\s)]+)\)|(?<!\*)\*\*([^*]+)\*\*(?!\*)|(?<!_)_([^_\n]+)_(?!_)/g;
   let result = "", end = 0;
   for (const match of source.matchAll(pattern)) {
     result += escapeNews(source.slice(end, match.index));
     if (match[1]) {
-      const href = newsLink(match[2]);
-      result += href ? `<a href="${escapeNews(href)}">${inlineText(match[1], depth + 1)}</a>` : escapeNews(match[0]);
+      const href = newsLink(match[2], origin);
+      result += href ? `<a href="${escapeNews(href)}">${inlineText(match[1], depth + 1, origin)}</a>` : escapeNews(match[0]);
     } else {
       const strong = match[3];
       const tag = strong ? "strong" : "em";
-      result += `<${tag}>${inlineText(strong || match[4], depth + 1)}</${tag}>`;
+      result += `<${tag}>${inlineText(strong || match[4], depth + 1, origin)}</${tag}>`;
     }
     end = match.index + match[0].length;
   }
   return result + escapeNews(source.slice(end));
 }
 
-function articleImage(source, alt, lang, caption = "") {
+function articleImage(source, alt, lang, caption = "", origin) {
   const item = { image: source, alt: { [lang]: alt } };
-  return `<figure class="nw-body-image"><a class="nw-image-open" href="${escapeNews(source)}" target="_blank" rel="noopener" aria-label="${escapeNews(NEWS_COPY[lang].enlargeImage)}${alt ? `: ${escapeNews(alt)}` : ""}">${newsImage(item, lang, false, newsImageKind(item, lang))}</a>${caption ? `<figcaption>${inlineText(caption)}</figcaption>` : ""}</figure>`;
+  return `<figure class="nw-body-image"><a class="nw-image-open" href="${escapeNews(source)}" target="_blank" rel="noopener" aria-label="${escapeNews(NEWS_COPY[lang].enlargeImage)}${alt ? `: ${escapeNews(alt)}` : ""}">${newsImage(item, lang, false, newsImageKind(item, lang), origin)}</a>${caption ? `<figcaption>${inlineText(caption, 0, origin)}</figcaption>` : ""}</figure>`;
 }
 
 // Markdown-lite keeps the existing string-array contract. No editor HTML is trusted.
-function articleContent(content, lang) {
+function articleContent(content, lang, origin) {
   const blocks = [];
   let paragraph = [], list = null;
-  const flushParagraph = () => { if (paragraph.length) blocks.push(`<p>${inlineText(paragraph.join("\n"))}</p>`); paragraph = []; };
+  const flushParagraph = () => { if (paragraph.length) blocks.push(`<p>${inlineText(paragraph.join("\n"), 0, origin)}</p>`); paragraph = []; };
   const flushList = () => {
-    if (list) blocks.push(`<${list.tag}${list.start !== 1 && list.tag === "ol" ? ` start="${list.start}"` : ""}>${list.items.map((text) => `<li>${inlineText(text)}</li>`).join("")}</${list.tag}>`);
+    if (list) blocks.push(`<${list.tag}${list.start !== 1 && list.tag === "ol" ? ` start="${list.start}"` : ""}>${list.items.map((text) => `<li>${inlineText(text, 0, origin)}</li>`).join("")}</${list.tag}>`);
     list = null;
   };
   for (const value of content) {
@@ -199,9 +201,9 @@ function articleContent(content, lang) {
         list.items.push(bullet[1] || bullet[3]);
       } else {
         flushList();
-        if (heading || (image && newsMedia(image[2]))) {
+        if (heading || (image && newsMedia(image[2], origin))) {
           flushParagraph();
-          blocks.push(heading ? `<h${heading[1].length}>${inlineText(heading[2])}</h${heading[1].length}>` : articleImage(newsMedia(image[2]), image[1], lang, image[3]));
+          blocks.push(heading ? `<h${heading[1].length}>${inlineText(heading[2], 0, origin)}</h${heading[1].length}>` : articleImage(newsMedia(image[2], origin), image[1], lang, image[3], origin));
         } else paragraph.push(line);
       }
     }
@@ -210,7 +212,7 @@ function articleContent(content, lang) {
   return blocks.join("");
 }
 
-export function articleParts(item, lang) {
+export function articleParts(item, lang, origin) {
   const body = [];
   const details = { date: "", location: "" };
   const fields = { veranstaltungsdatum: "date", "event date": "date", "дата мероприятия": "date", ort: "location", location: "location", "место": "location" };
@@ -223,7 +225,7 @@ export function articleParts(item, lang) {
     if (field && !details[field]) { details[field] = match[2].trim(); continue; }
     body.push(line);
   }
-  return { body: articleContent(body, lang), details };
+  return { body: articleContent(body, lang, origin), details };
 }
 
 export function newsEventMarkup(details, lang) {
@@ -236,12 +238,12 @@ export function newsEventMarkup(details, lang) {
   return `<section class="nw-event-facts" aria-labelledby="newsEventTitle"><h2 id="newsEventTitle">${escapeNews(copy.eventInformation)}</h2><dl>${details.date ? `<div><dt>${escapeNews(copy.eventDate)}</dt><dd>${escapeNews(details.date)}</dd></div>` : ""}${details.location ? `<div><dt>${escapeNews(copy.location)}</dt><dd>${mapLocation ? `<a class="nw-place-link" href="${escapeNews(mapUrl.href)}" target="_blank" rel="noopener noreferrer" data-news-map-open><i class="fa-solid fa-location-dot" aria-hidden="true"></i>${escapeNews(details.location)}</a>` : escapeNews(details.location)}${preview}</dd></div>` : ""}</dl></section>`;
 }
 
-export function articleMarkup(item, related, lang) {
-  const copy = NEWS_COPY[lang], { teaser, extra } = newsSummary(item, lang), { body, details } = articleParts(item, lang);
-  const link = newsLink(item.linkUrl);
+export function articleMarkup(item, related, lang, origin) {
+  const copy = NEWS_COPY[lang], { teaser, extra } = newsSummary(item, lang), { body, details } = articleParts(item, lang, origin);
+  const link = newsLink(item.linkUrl, origin);
   return `<nav class="nw-breadcrumbs" aria-label="${escapeNews(copy.article)}"><a href="/">${escapeNews(copy.home)}</a><span aria-hidden="true">/</span><a href="${newsIndexHref(lang)}">${escapeNews(copy.news)}</a><span aria-hidden="true">/</span><span>${escapeNews(copy.article)}</span></nav>
-    <article class="nw-article"><header class="nw-article-head">${newsCategoryMarkup(item, lang)}<h1>${escapeNews(newsText(item, "title", lang))}</h1><time datetime="${item.publishedAt}">${escapeNews(newsDate(item.publishedAt, lang))}</time>${teaser ? `<p class="nw-lead">${inlineText(teaser)}</p>` : ""}</header><div class="nw-article-image">${newsMedia(item.image) ? `<a class="nw-image-open" href="${escapeNews(newsMedia(item.image))}" target="_blank" rel="noopener" aria-label="${escapeNews([copy.enlargeImage, newsText(item, "alt", lang)].filter(Boolean).join(": "))}">${newsImage(item, lang, true, newsImageKind(item, lang, true))}</a>` : newsImage(item, lang, true)}</div><div class="nw-reading">${newsExtraMarkup(extra, lang, true)}${newsEventMarkup(details, lang)}${body}${link ? `<aside class="nw-information" aria-labelledby="newsInfoTitle"><h2 id="newsInfoTitle">${escapeNews(copy.information)}</h2><a class="nw-download" href="${escapeNews(link)}"><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i><span>${escapeNews(copy.more)}</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></aside>` : ""}</div></article>
-    ${related.length ? `<section class="nw-related" aria-labelledby="newsRelatedTitle"><h2 id="newsRelatedTitle">${escapeNews(copy.related)}</h2><div class="nw-grid">${related.map((entry) => newsCard(entry, lang)).join("")}</div></section>` : ""}<a class="nw-back" href="${newsIndexHref(lang)}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> ${escapeNews(copy.back)}</a>`;
+    <article class="nw-article"><header class="nw-article-head">${newsCategoryMarkup(item, lang)}<h1>${escapeNews(newsText(item, "title", lang))}</h1><time datetime="${item.publishedAt}">${escapeNews(newsDate(item.publishedAt, lang))}</time>${teaser ? `<p class="nw-lead">${inlineText(teaser, 0, origin)}</p>` : ""}</header><div class="nw-article-image">${newsMedia(item.image, origin) ? `<a class="nw-image-open" href="${escapeNews(newsMedia(item.image, origin))}" target="_blank" rel="noopener" aria-label="${escapeNews([copy.enlargeImage, newsText(item, "alt", lang)].filter(Boolean).join(": "))}">${newsImage(item, lang, true, newsImageKind(item, lang, true), origin)}</a>` : newsImage(item, lang, true, "", origin)}</div><div class="nw-reading">${newsExtraMarkup(extra, lang, true, origin)}${newsEventMarkup(details, lang)}${body}${link ? `<aside class="nw-information" aria-labelledby="newsInfoTitle"><h2 id="newsInfoTitle">${escapeNews(copy.information)}</h2><a class="nw-download" href="${escapeNews(link)}"><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i><span>${escapeNews(copy.more)}</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></aside>` : ""}</div></article>
+    ${related.length ? `<section class="nw-related" aria-labelledby="newsRelatedTitle"><h2 id="newsRelatedTitle">${escapeNews(copy.related)}</h2><div class="nw-grid">${related.map((entry) => newsCard(entry, lang, false, origin)).join("")}</div></section>` : ""}<a class="nw-back" href="${newsIndexHref(lang)}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> ${escapeNews(copy.back)}</a>`;
 }
 
 export function installNewsImageFallback(root = document) {

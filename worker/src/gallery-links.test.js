@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
 import { describe, expect, it, vi } from 'vitest';
+import { apiUrl, serviceHost } from '../../site/source/scripts/service-urls.js';
 
-const source = readFileSync(new URL('../../site/page/gallery/gallery.js', import.meta.url), 'utf8');
+const source = readFileSync(new URL('../../site/page/gallery/gallery.js', import.meta.url), 'utf8').replace(/^import \{ apiUrl, serviceHost \} from [^\n]+;\n/, '');
 const photo = (id) => ({ key: `gallery/summer/${id}.webp`, folderSlug: 'summer', collection: 'gallery', status: 'published', image: `/media/v1/gallery/summer/${id}.webp` });
 const photos = Array.from({ length: 30 }, (_, i) => photo(`photo-${i + 1}`));
 const video = { id: 'our-summer-film', sourceType: 'youtube', embedUrl: 'https://www.youtube.com/embed/abcdefghijk', sourceUrl: 'https://www.youtube.com/embed/abcdefghijk', translations: { de: { title: 'Unser Sommer' }, en: { title: 'Our summer' } } };
@@ -43,7 +44,8 @@ function page(query = '', response = data) {
     body: element(), documentElement: element(), activeElement: element(),
   });
   context = createContext({
-    URL, URLSearchParams, AbortController, console,
+    URL, URLSearchParams, AbortController, console, serviceHost,
+    apiUrl: (path) => apiUrl(path, context.location.origin),
     setTimeout: () => 1, clearTimeout() {},
     document, window: element(), location: new URL(`https://mirokit.com/page/gallery/${query}`),
     localStorage: { getItem: () => null }, currentLang: 'en', T: { en: {}, de: {}, ru: {} },
@@ -69,6 +71,13 @@ function page(query = '', response = data) {
 }
 
 describe('Gallery media links', () => {
+  it('loads photos and videos from the public API subdomain', async () => {
+    const app = page();
+    await app.flush();
+    expect(app.context.fetch.mock.calls[0][0]).toBe('https://api.mirokit.com/v1/gallery?collection=gallery');
+    await app.run('load("video")');
+    expect(app.context.fetch.mock.calls.at(-1)[0]).toBe('https://api.mirokit.com/v1/videos');
+  });
   it('keeps the requested folder while the API is still loading', async () => {
     const app = page('?view=photos&folder=summer&lang=de');
     expect(app.run('activeFolder')).toBe('summer');

@@ -43,6 +43,7 @@ npm test -- --run --reporters=dot
 | `projects.test.js` | Datumsgrenzen, Phasen, Übersetzungen und SQL |
 | `remote-media.test.js` | Drive-Hosts, Weiterleitungen, Formate, Streamlimits, Reader-Cleanup und Fehler |
 | `security-headers.test.js` | CSP-Direktiven und Gleichheit statischer/Worker-Header |
+| `service-routing.test.js` | Subdomains, abgeschaltete Service-Pfade ohne Weiterleitung, Admin-Assets, CORS, Medien-URLs, Range und Statistikzuordnung |
 | `seed-news.test.js` | Gemeinsame News-Daten und Seed-Dry-Run ohne dynamische Code-Auswertung |
 | `status.test.js` | Zähler, Datenschutzfilter, Bot-/DNT-/GPC-Gruppen, Paginierung, Routing und Probes |
 | `videos.test.js` | Quellen, Collections, YouTube, WebVTT, Join-Deduplizierung und SQL |
@@ -51,7 +52,7 @@ npm test -- --run --reporters=dot
 | `online-projects.test.js` | Topics und normale Gallery-Ordner einschließlich Upload, Append und Reorder |
 | `security.test.js` | Übergreifende Hosts, CSP, Methoden und Drive-Grenzen |
 
-Der aktuelle Lauf umfasst **606 Tests in 22 Dateien**. Eine eigene Testdatei für jedes Laufzeitmodul ist keine Zusage von 100 Prozent Zeilen-/Zweigabdeckung. Die offenen Fälle im [Audit](repository-audit.md#konkrete-offene-befunde) sind trotz erfolgreicher Suite nicht abgesichert.
+Der aktuelle Lauf umfasst **735 Tests in 25 Dateien**, einschließlich der [Subdomain-Verträge](subdomain-migration.md). Eine eigene Testdatei für jedes Laufzeitmodul ist keine Zusage von 100 Prozent Zeilen-/Zweigabdeckung. Die offenen Fälle im [Audit](repository-audit.md#konkrete-offene-befunde) sind trotz erfolgreicher Suite nicht abgesichert.
 
 ## Umgebung und Isolation
 

@@ -22,9 +22,9 @@ function pageShell({ url, lang, item, related = [], status = 200 }) {
   const copy = NEWS_COPY[lang];
   const title = item ? newsText(item, "title", lang) : status === 404 ? copy.missingTitle : copy.errorTitle;
   const description = item ? newsSummary(item, lang).teaser : status === 404 ? copy.missing : copy.error;
-  const canonical = newsCanonical(url, lang), image = item && newsMedia(item.image);
+  const canonical = newsCanonical(url, lang), image = item && newsMedia(item.image, url.origin);
   const absoluteImage = image ? new URL(image, canonical).href : "";
-  const body = item ? articleMarkup(item, related, lang) : `<section class="nw-message"><p class="nw-kicker">${status}</p><h1>${escapeNews(title)}</h1><p>${escapeNews(description)}</p><a class="nw-back" href="/news/?lang=${lang}">${escapeNews(copy.back)}</a></section>`;
+  const body = item ? articleMarkup(item, related, lang, url.origin) : `<section class="nw-message"><p class="nw-kicker">${status}</p><h1>${escapeNews(title)}</h1><p>${escapeNews(description)}</p><a class="nw-back" href="/news/?lang=${lang}">${escapeNews(copy.back)}</a></section>`;
   return `<!DOCTYPE html><html lang="${lang}"><head>
     <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${escapeNews(title)} — MIRoKIT</title><meta name="description" content="${escapeNews(description)}" />

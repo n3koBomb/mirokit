@@ -1,4 +1,6 @@
 import { authorizeAdmin, isLocalHostname } from "./access.js";
+import { routeServiceRequest } from "./service-routing.js";
+import { serviceHost } from "../../site/source/scripts/service-urls.js";
 import { isEmail } from "./email.js";
 import { handleStatusRequest, queueVisit } from "./status.js";
 import { sendContactReceipt } from "./contact-receipt.js";
@@ -2614,7 +2616,7 @@ async function handleNewsAdminApi(request, env, url, origin, apiPrefix) {
 	}
 }
 
-export default {
+const legacyWorker = {
 	async fetch(request, env, ctx) {
 		const url = new URL(request.url);
 		const requestHostname = url.hostname.toLowerCase();
@@ -3011,10 +3013,9 @@ export default {
 			String(fields.email).trim();
 
 		/*
-		 * requestHostname comes from request.url, i.e. the domain that
-		 * actually received /api/v1/contact. It is not supplied by form data.
+		 * Derive the website from the exact service-host allowlist, never form data.
 		 */
-		const sourceDomain = requestHostname;
+		const sourceDomain = serviceHost(requestHostname)?.root || requestHostname;
 		const mailFrom =
 			getMailFromForHostname(sourceDomain, env);
 
@@ -3136,6 +3137,12 @@ export default {
 				env
 			);
 		}
+	},
+};
+
+export default {
+	fetch(request, env, ctx) {
+		return routeServiceRequest(request, env, ctx, legacyWorker.fetch);
 	},
 };
 

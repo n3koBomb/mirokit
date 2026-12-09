@@ -3,7 +3,7 @@ import worker from "./index.js";
 import { normalizeNewsInput, newsToStatements } from "./news.js";
 import { createDatabase, executeStatements } from "../test/helpers/database.js";
 import { newsPageLanguage } from "./news-pages.js";
-import { articleParts, publicNews, parseNewsSummary, newsSummary, newsExtraMarkup, newsEventMarkup, newsImageKind, newsCategoryMarkup } from "../../site/source/scripts/news-presentation.js";
+import { articleParts, publicNews, parseNewsSummary, newsSummary, newsExtraMarkup, newsEventMarkup, newsImageKind, newsCategoryMarkup, articleMarkup, newsMedia } from "../../site/source/scripts/news-presentation.js";
 import { locationMapUrls } from "../../site/page/news/location-map.js";
 import { transparentImageBounds } from "../../site/page/news/article-images.js";
 
@@ -19,6 +19,30 @@ const env = () => ({ SITE_DB: { prepare(sql) { return { bind(...args) { return {
 const request = (path, options) => new Request(`https://mirokit.com${path}`, options);
 
 describe("permanent news pages", () => {
+  it.each(["mirokit.com", "mirokit.ru", "ligamirokit.com", "ligamirokit.ru"])("renders stored media on the API host in direct articles for %s", async (host) => {
+    const value = input("example-story", { image: "/media/v1/news/cover.webp", linkUrl: "/media/v1/news/rules.pdf" });
+    value.translations.de.summary = "Teaser {![Extra](/media/v1/news/extra.webp)}";
+    value.translations.de.content = ["![Inline](/media/v1/news/inline.webp)", "[Download](/media/v1/news/info.pdf)"];
+    save(value);
+    save(input("related-story", { image: "/media/v1/news/related.webp" }));
+    const response = await worker.fetch(new Request(`https://${host}/news/example-story/?lang=de`), env());
+    const html = await response.text();
+    expect(response.status).toBe(200);
+    for (const file of ["cover.webp", "rules.pdf", "inline.webp", "info.pdf", "extra.webp", "related.webp"]) {
+      expect(html).toContain(`https://api.${host}/v1/media/news/${file}`);
+    }
+    expect(html).toContain(`property="og:image" content="https://api.${host}/v1/media/news/cover.webp"`);
+    expect(html).toContain(`"image":["https://api.${host}/v1/media/news/cover.webp"]`);
+    expect(html).not.toMatch(/(?:src|href)="\/media\/v1\//);
+  });
+  it("keeps article hydration and local media compatible with the same renderer", () => {
+    const item = { id: "example", publishedAt: "2020-01-01", category: "event", image: "/media/v1/news/cover.webp", title: { de: "Title" }, summary: { de: "Teaser" }, content: { de: ["![Inline](/media/v1/news/inline.webp)"] } };
+    const html = articleMarkup(item, [], "de", "https://www.mirokit.com");
+    expect(html).toContain('src="https://api.mirokit.com/v1/media/news/cover.webp"');
+    expect(html).toContain('src="https://api.mirokit.com/v1/media/news/inline.webp"');
+    expect(newsMedia(item.image, "http://localhost:8787")).toBe(item.image);
+    expect(newsMedia("javascript:alert(1)", "https://mirokit.com")).toBe("");
+  });
   it.each(["de", "en", "ru"])("includes translated extra information in direct %s article HTML without mixing it into the teaser", async (lang) => {
     const value = input();
     value.translations[lang].summary = `Teaser ${lang}\nsecond line {Extra ${lang}\\nSecond extra line <script>alert(1)</script>}`;

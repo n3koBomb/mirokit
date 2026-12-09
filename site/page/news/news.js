@@ -1,3 +1,4 @@
+import { apiUrl } from "../../source/scripts/service-urls.js";
 import { MIRoKIT_NEWS } from "../../source/scripts/news-data.js";
 import { NEWS_COPY, publicNews, newsCard, newsText, newsCategory, installNewsImageFallback } from "../../source/scripts/news-presentation.js";
 
@@ -96,7 +97,7 @@ async function load() {
   render();
   const controller = new AbortController(), timeout = window.setTimeout(() => controller.abort(), 12000);
   try {
-    const response = await fetch("/api/v1/news", { headers: { Accept: "application/json" }, cache: "no-store", signal: controller.signal });
+    const response = await fetch(apiUrl("/v1/news"), { headers: { Accept: "application/json" }, cache: "no-store", signal: controller.signal });
     if (!response.ok) throw new Error("News unavailable");
     const payload = await response.json();
     if (!Array.isArray(payload.news)) throw new Error("Invalid news response");
