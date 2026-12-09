@@ -60,6 +60,7 @@ Alle 16 Laufzeitmodule haben eine gleichnamige `.test.js`-Datei. Weitere Tests p
 | `site/source/scripts/language.js` | Wörterbuch `T`, `currentLang`, `setLang`, Text-/Attributübersetzung |
 | `site/source/scripts/news-data.js` | Gemeinsames ES-Modul mit gebündelten News; statische Imports in Landingpage, News-Seite und Seed |
 | `site/source/scripts/main.js` | Navigation, Theme, Hero-Newsrotation mit Artikellinks, Projects, Partners und Lazy Loading |
+| `site/source/scripts/section-logos.js` | Lädt das SVG als Daten, erzeugt die Abschnittslogos und aktualisiert Sprache sowie Projekt-Banner |
 | `site/source/scripts/news-presentation.js` | Gemeinsame News-Links, Übersetzungen und sichere Artikel-/Kartendarstellung für Browser und Worker |
 | `site/source/scripts/contact-mail.js` | Formularvalidierung im Browser, Turnstile und Kontakt-Requests |
 | `site/source/scripts/mirokit-world-map.js` | Lazy geladenes Canvas-Kartenmodul, API-/Fallback-Punkte und Länderfeed |

@@ -33,8 +33,8 @@ Die Testkonfiguration folgt der [Cloudflare-Plugin-Migration](https://developers
 Die bisherige Firefox-Prüfung meldete drei Verletzungen derselben Report-Only-Policy:
 
 - Ein Inline-`onclick` für E-Mail wird durch einen nativen `mailto:`-Link ersetzt; das bisherige Linkziel bleibt erhalten.
-- Das nicht verwendete, unsichtbare `.section-logo-source`-`object` wird aus HTML und CSS entfernt. Es war die Quelle der `object-src`-Meldung.
-- Dieses SVG-Object führte zudem ein eingebettetes Skript aus. Mit dem Object entfällt auch diese `script-src`-Meldung. Die übrigen verwendeten Logo-Darstellungen bleiben erhalten.
+- Das unsichtbare `.section-logo-source`-`object` war die Quelle der `object-src`-Meldung. Seine Entfernung allein war fehlerhaft: Das eingebettete Skript erzeugte die 13 aktiven sichtbaren Abschnittslogos im übergeordneten Dokument.
+- Die Initialisierung wurde deshalb nach `site/source/scripts/section-logos.js` verschoben. Das Modul lädt das SVG als Daten, erzeugt ein gemeinsames Artwork-Symbol und die 13 aktiven lokalisierten Logos mit ihren Bannertexten. Das eingebettete Skript wurde aus der SVG-Datei entfernt. Damit bleiben Sprache und Projekt-Tabwechsel erhalten, ohne Object oder Inline-Skript auszuführen.
 
 Die Policy bleibt Report-Only und erlaubt weiterhin weder Inline-Skripte noch Objects. Es wurden keine `unsafe-inline`-Skriptfreigaben, Hash-Ausnahmen oder pauschalen Object-Freigaben ergänzt. [MDN empfiehlt Ereignisbehandlung außerhalb von Inline-Attributen](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src).
 
@@ -46,3 +46,7 @@ Die Policy bleibt Report-Only und erlaubt weiterhin weder Inline-Skripte noch Ob
 - Isolierter Firefox-Smokecheck mit neun Ansichten, den neuen Service-URLs und signierten Test-JWTs: keine CSP-Meldungen oder unbehandelten JavaScript-Fehler. Externe Anfragen und Videodownloads waren blockiert; D1/R2 waren nicht verbunden. Der Node-Browseradapter ersetzt die HTMLRewriter-Passage; der separate workerd-Test prüft diese mit der echten Laufzeit.
 
 CI führt jetzt auch `npm run audit` und `npm run test:workers -- --run` aus. Die Tests ersetzen keine produktive DNS-/TLS-/Access-Prüfung und keinen vollständigen redaktionellen End-to-End-Ablauf mit echten Bindings. Die produktive Einrichtung bleibt in [subdomain-migration.md](subdomain-migration.md) beschrieben.
+
+### Korrektur der Abschnittslogos
+
+Die erste Browserprüfung hatte nur das Laden der Ansichten und JavaScript-/CSP-Meldungen geprüft. Sie erkannte die leeren Abschnittslogo-Container nicht. Das wurde mit dem [gezielten Firefox-Logotest](testing.md#abschnittslogos-in-firefox) korrigiert: Alle 13 aktiven Logos werden in drei Sprachen auf Desktop und Mobilgeräten geprüft, einschließlich beider Kontaktansichten und Projekt-Tabs. Die auskommentierte News-Sektion bleibt unverändert. Die SVG-Grafik enthält jetzt kein eingebettetes Skript mehr; die Initialisierung läuft als reguläres Modul im Hauptdokument.

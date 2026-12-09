@@ -1,6 +1,9 @@
+import { initializeSectionLogos } from "./section-logos.js";
 import { apiUrl } from "./service-urls.js";
 import { MIRoKIT_NEWS } from "./news-data.js";
 import { newsImage, installNewsImageFallback, newsHref, newsIndexHref, publicNews, parseNewsSummary as parseSharedNewsSummary, newsExtraMarkup, installNewsExtras, newsCategoryMarkup } from "./news-presentation.js";
+initializeSectionLogos().catch((error) => console.warn("Section logos could not be initialized", error));
+
 /* eslint-disable no-undef */
 /* The translation object and language switch live in language.js. */
 const scroller = document.querySelector(".site-main.scroller"), progress = document.getElementById("progress"), burger = document.querySelector(".burger"), mobileMenu = document.getElementById("mobileMenu"), backdrop = document.getElementById("mobileBackdrop"), closeBtn = document.querySelector(".close-menu"), modal = document.getElementById("signupModal"), toast = document.getElementById("toast");

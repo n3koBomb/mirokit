@@ -97,3 +97,16 @@ Befehle stehen im [Audit](repository-audit.md#ignorierter-react-express-prototyp
 ## Sicherheitsaktualisierung vom 9. Dezember 2026
 
 Vitest und UI verwenden 5.1.2, das Cloudflare-Plugin 1.11.1 und Wrangler 4.172.1. `npm run audit` prüft alle Abhängigkeiten ab Schweregrad niedrig und läuft auch in CI. Die ursprünglichen 13 Paketbefunde wurden durch die aktualisierten direkten und transitiven Abhängigkeiten behoben; der aktuelle Audit meldet null Schwachstellen. Die [Aufarbeitung](dependency-security-fixes.md) dokumentiert die Änderungen und Browserprüfung.
+
+## Abschnittslogos in Firefox
+
+`worker/scripts/check-section-logos.mjs` prüft alle 13 aktiven Abschnittslogos. Ein weiterer Logo-Container im HTML gehört zur auskommentierten News-Sektion. Der lokale Browserlauf verwendet die echte Startseite und die SVG-Datei, ohne produktive APIs oder externe Dienste. Er vergleicht alle Bannertexte und zugänglichen Namen in DE/EN/RU bei 1440 und 390 Pixel Breite, prüft sichtbare SVG-Geometrie, beide Projekt-Tabs, beide Kontaktansichten und wiederholte Initialisierung. 26 Screenshots liegen anschließend im ignorierten Verzeichnis `worker/.wrangler/section-logos-check/`.
+
+Der optionale Lauf benötigt `puppeteer-core` außerhalb des produktiven Abhängigkeitsbaums sowie Firefox. Beispiel aus dem Repository-Stamm; den Modulpfad an die lokale Installation anpassen:
+
+```sh
+MIROKIT_PUPPETEER_MODULE=/tmp/mirokit-browser/node_modules/puppeteer-core \
+  node worker/scripts/check-section-logos.mjs
+```
+
+`MIROKIT_BROWSER_PATH` kann den Firefox-Pfad überschreiben. Der Lauf blockiert externe Anfragen und Videodownloads; dabei erwartete Firefox-CORS-Diagnosen für die drei CDN-Kartendateien werden separat ausgewiesen. CSP-Verletzungen und andere JavaScript-Fehler lassen die Prüfung fehlschlagen. Bei der Logo-Korrektur bestanden alle 78 Sprach-/Breitenkombinationen ohne CSP-Verletzung oder andere JavaScript-Fehler.
