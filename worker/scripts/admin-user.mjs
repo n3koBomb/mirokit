@@ -26,7 +26,7 @@ try {
     ? `INSERT INTO admin_users (id, username, password_hash, role, created_at)
 SELECT '${crypto.randomUUID()}', '${username}', '${hash}', 'owner', ${Math.floor(Date.now() / 1000)}
 WHERE NOT EXISTS (SELECT 1 FROM admin_users WHERE role = 'owner');\n`
-    : `UPDATE admin_users SET password_hash = '${hash}' WHERE username = '${username}';
+    : `UPDATE admin_users SET password_hash = '${hash}', credential_version = credential_version + 1 WHERE username = '${username}';
 DELETE FROM admin_sessions WHERE user_id IN (SELECT id FROM admin_users WHERE username = '${username}');\n`;
   await writeFile(filename, sql, { mode: 0o600, flag: "wx" });
   console.log(`Private SQL-Datei erstellt: ${filename}\nMit Wrangler auf die gewünschte Datenbank anwenden und anschließend löschen.`);

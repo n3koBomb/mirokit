@@ -54,6 +54,16 @@ beforeEach(() => {
 afterEach(() => { db.close(); vi.restoreAllMocks(); });
 
 describe("media publication boundary", () => {
+  it("does not trust executable content types stored with uploads", async () => {
+    const key = `gallery/${UUID}.webp`;
+    addObject(key, { status: "published" });
+    env.SITE_MEDIA.head.mockImplementation(async () => ({ ...objectMetadata(key), writeHttpMetadata(headers) { headers.set("Content-Type", "text/html"); } }));
+    const result = await request(key);
+    expect(result.status).toBe(200);
+    expect(result.headers.get("Content-Type")).toBe("image/webp");
+    expect(result.headers.get("Content-Security-Policy")).toContain("sandbox");
+    expect(result.headers.get("X-Content-Type-Options")).toBe("nosniff");
+  });
 	it.each(["news", "gallery", "partners", "videos", "video-posters", "subtitles", "interview-materials"])("blocks anonymous pending %s before reading storage", async (folder) => {
 		const key = `${folder}/pending/${UUID}.${folder === "videos" ? "mp4" : folder === "subtitles" ? "vtt" : folder === "interview-materials" ? "pdf" : "webp"}`;
 		addObject(key, { status: "published" });

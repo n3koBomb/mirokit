@@ -10,11 +10,11 @@
     <header class="settings-header"><a id="backToAdmin" href="../">← Zur Redaktion</a><div class="account-actions"><span id="accountName"></span><button id="accountLogout" class="secondary" type="button" hidden>Abmelden</button></div></header>
     <p class="eyebrow">MIRoKIT · Dein Konto</p><h1>Einstellungen</h1>
     <section class="settings-card" aria-labelledby="passwordTitle">
-      <h2 id="passwordTitle">Passwort ändern</h2><p class="muted">Verwende 14 bis 128 Zeichen. Nach dem Ändern meldest du dich auf allen Geräten neu an.</p>
+      <h2 id="passwordTitle">Passwort ändern</h2><p class="muted">Verwende 10 bis 120 Zeichen. Nach dem Ändern meldest du dich auf allen Geräten neu an.</p>
       <form id="passwordForm">
         <label>Bisheriges Passwort<input name="currentPassword" type="password" autocomplete="current-password" required maxlength="128"></label>
-        <label>Neues Passwort<input name="password" type="password" autocomplete="new-password" required minlength="14" maxlength="128"></label>
-        <label>Neues Passwort wiederholen<input name="confirmation" type="password" autocomplete="new-password" required minlength="14" maxlength="128"></label>
+        <label>Neues Passwort<input name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="120"></label>
+        <label>Neues Passwort wiederholen<input name="confirmation" type="password" autocomplete="new-password" required minlength="10" maxlength="120"></label>
         <button type="submit">Passwort speichern</button>
       </form>
       <p id="passwordNotice" class="notice" role="status"></p>
@@ -25,7 +25,7 @@
       <form id="userForm">
         <label>Benutzername<input name="username" autocomplete="off" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="40" pattern="[a-zA-Z0-9][a-zA-Z0-9._\-]{2,39}" aria-describedby="usernameHint"></label>
         <small id="usernameHint">3–40 Zeichen: a–z, Zahlen, Punkt, Bindestrich, Unterstrich.</small>
-        <label>Passwort für das neue Konto<input name="password" type="password" autocomplete="new-password" required minlength="14" maxlength="128"></label>
+        <label>Passwort für das neue Konto<input name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="120"></label>
         <button type="submit">Benutzer anlegen</button>
       </form>
       <p id="usersNotice" class="notice" role="status"></p>

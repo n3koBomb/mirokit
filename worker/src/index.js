@@ -1,3 +1,4 @@
+import { boundedJson } from "./request-json.js";
 import { authorizeAdmin, isLocalHostname } from "./access.js";
 import { routeServiceRequest } from "./service-routing.js";
 import { serviceHost } from "../../site/source/scripts/service-urls.js";
@@ -1239,7 +1240,7 @@ function newsAdminUnauthorized(origin, env) {
 
 async function readJsonRequest(request) {
 	try {
-		return await request.json();
+		return await boundedJson(request, 1_000_000);
 	} catch {
 		throw newsError("Invalid JSON");
 	}
@@ -2820,7 +2821,7 @@ const legacyWorker = {
 
 		try {
 			payload =
-				await request.json();
+				await boundedJson(request, 100_000);
 		} catch {
 			return jsonResponse(
 				{
@@ -2833,6 +2834,9 @@ const legacyWorker = {
 			);
 		}
 
+		if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+			return jsonResponse({ success: false, message: "Invalid JSON object" }, 400, origin, env);
+		}
 		const {
 			formType,
 			fields,

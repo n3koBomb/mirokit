@@ -10,7 +10,7 @@ function usernameValue(value) {
   return name;
 }
 function validatePassword(password) {
-  if (typeof password !== "string" || password.length < 10 || password.length > 120) throw new Error("Das Passwort muss 14 bis 128 Zeichen lang sein. Eine lange Passphrase ist gut geeignet.");
+  if (typeof password !== "string" || password.length < 10 || password.length > 120) throw new Error("Das Passwort muss 10 bis 120 Zeichen lang sein. Eine lange Passphrase ist gut geeignet.");
 }
 async function derive(password, salt) {
   const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);

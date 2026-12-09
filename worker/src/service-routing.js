@@ -1,6 +1,6 @@
 import { handleAdminAuth } from "./admin-auth.js";
 import { authorizeAdmin } from "./access.js";
-import { CSP_REPORT_ONLY } from "./security-headers.js";
+import { CSP_REPORT_ONLY, adminSecurityHeaders } from "./security-headers.js";
 import { serviceHost, publicMediaUrl } from "../../site/source/scripts/service-urls.js";
 
 const URL_FIELDS = new Set(["image", "src", "url", "thumbnail", "cover", "poster", "sourceUrl", "posterUrl", "imageUrl", "linkUrl"]);
@@ -86,7 +86,8 @@ async function routeServiceRequest(request, env, ctx, handle) {
       const publicLogin = ["/admin/login/", "/admin/login/index.html", "/admin/login/login.js", "/admin/account.css"].includes(url.pathname);
       if (!publicLogin && !await authorizeAdmin(request, env)) return loginRedirect(url, "/admin/login/");
     }
-    return handle(request, env, ctx);
+    const response = await handle(request, env, ctx);
+    return url.pathname.startsWith("/admin/") ? adminSecurityHeaders(response, request) : response;
   }
   const path = url.pathname;
   const adminApi = /^\/(?:api\/)?v1\/admin(?:\/|$)/.test(path);
@@ -137,7 +138,7 @@ async function routeServiceRequest(request, env, ctx, handle) {
   headers.set("X-Robots-Tag", "noindex, nofollow");
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Content-Security-Policy-Report-Only", CSP_REPORT_ONLY);
-  return new Response(response.body, { status: response.status, headers });
+  return adminSecurityHeaders(new Response(response.body, { status: response.status, headers }), request);
 }
 
 export { routeServiceRequest, publicMediaUrl };

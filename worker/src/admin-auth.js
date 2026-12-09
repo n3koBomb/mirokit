@@ -1,3 +1,4 @@
+import { boundedJson } from "./request-json.js";
 import { serviceHost } from "../../site/source/scripts/service-urls.js";
 import { hashPassword, verifyPassword, usernameValue, digest, randomToken } from "./passwords.js";
 
@@ -8,7 +9,8 @@ const localHost = (url) => ["localhost", "127.0.0.1"].includes(url.hostname);
 const cookieName = (url) => localHost(url) ? "mirokit_session" : "__Secure-mirokit_session";
 function sessionToken(request) {
   const name = cookieName(new URL(request.url));
-  return (request.headers.get("Cookie") || "").split(";").map((part) => part.trim()).find((part) => part.startsWith(`${name}=`))?.slice(name.length + 1) || "";
+  const matches = (request.headers.get("Cookie") || "").split(";").map((part) => part.trim()).filter((part) => part.startsWith(`${name}=`));
+  return matches.length === 1 ? matches[0].slice(name.length + 1) : "";
 }
 function sessionCookie(request, token, maxAge = SESSION_SECONDS) {
   const url = new URL(request.url);
@@ -19,11 +21,13 @@ function response(data, status = 200, headers = {}) {
   return Response.json(data, { status, headers: { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", ...headers } });
 }
 async function sessionIdentity(request, env) {
+  const url = new URL(request.url);
+  if (url.protocol !== "https:" && !localHost(url)) return null;
   const token = sessionToken(request);
   if (!/^[a-f0-9]{64}$/.test(token) || !env.SITE_DB) return null;
   try {
     return await env.SITE_DB.prepare(`SELECT u.id, u.username, u.role FROM admin_sessions s
-      JOIN admin_users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?`)
+      JOIN admin_users u ON u.id = s.user_id AND u.credential_version = s.credential_version WHERE s.token_hash = ? AND s.expires_at > ?`)
       .bind(await digest(token), Math.floor(Date.now() / 1000)).first();
   } catch { return null; } // Missing migration/storage never grants access.
 }
@@ -36,22 +40,8 @@ async function throttle(db, key, now, limit) {
 }
 async function payload(request) {
   if (!request.headers.get("Content-Type")?.startsWith("application/json")) throw new Error("JSON erwartet.");
-  const reader = request.body?.getReader();
-  if (!reader) throw new Error("Formular fehlt.");
-  const chunks = [];
-  let length = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    length += value.byteLength;
-    if (length > 4096) { await reader.cancel(); throw new Error("Formular ist zu groß."); }
-    chunks.push(value);
-  }
-  const bytes = new Uint8Array(length);
-  let offset = 0;
-  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
   let body;
-  try { body = JSON.parse(new TextDecoder().decode(bytes)); } catch { throw new Error("Ungültiges JSON."); }
+  try { body = await boundedJson(request, 4096); } catch { throw new Error("Ungültiges oder zu großes JSON-Formular."); }
   if (!body || Array.isArray(body) || typeof body !== "object") throw new Error("Ungültiges Formular.");
   return body;
 }
@@ -84,8 +74,8 @@ async function processAdminAuth(request, env) {
       if (!user || !valid) return response({ message: "Benutzername oder Passwort ist nicht richtig." }, 401);
       const token = randomToken();
       // Guard against a concurrent password change/deletion while deriving the hash.
-      const inserted = await db.prepare(`INSERT INTO admin_sessions (token_hash, user_id, expires_at)
-        SELECT ?, id, ? FROM admin_users WHERE id = ? AND password_hash = ? RETURNING user_id`)
+      const inserted = await db.prepare(`INSERT INTO admin_sessions (token_hash, user_id, expires_at, credential_version)
+        SELECT ?, id, ?, credential_version FROM admin_users WHERE id = ? AND password_hash = ? RETURNING user_id`)
         .bind(await digest(token), now + SESSION_SECONDS, user.id, user.password_hash).first();
       if (!inserted) return response({ message: "Bitte erneut anmelden." }, 401);
       await db.batch([
@@ -107,7 +97,7 @@ async function processAdminAuth(request, env) {
       try { body = await payload(request); hash = await hashPassword(body.password); } catch (error) { return response({ message: error.message }, 400); }
       const user = await db.prepare("SELECT password_hash FROM admin_users WHERE id = ?").bind(identity.id).first();
       if (!await verifyPassword(body.currentPassword, user?.password_hash)) return response({ message: "Das bisherige Passwort ist nicht richtig." }, 400);
-      const updated = await db.prepare("UPDATE admin_users SET password_hash = ? WHERE id = ? AND password_hash = ? RETURNING id").bind(hash, identity.id, user.password_hash).first();
+      const updated = await db.prepare("UPDATE admin_users SET password_hash = ?, credential_version = credential_version + 1 WHERE id = ? AND password_hash = ? RETURNING id").bind(hash, identity.id, user.password_hash).first();
       if (!updated) return response({ message: "Passwort wurde zwischenzeitlich geändert. Bitte erneut anmelden." }, 409);
       await db.prepare("DELETE FROM admin_sessions WHERE user_id = ?").bind(identity.id).run();
       return response({ success: true }, 200, { "Set-Cookie": sessionCookie(request, "", 0) });
@@ -135,7 +125,7 @@ async function processAdminAuth(request, env) {
     const deleted = await db.prepare("DELETE FROM admin_users WHERE id = ? AND role = 'editor' RETURNING id").bind(id).first();
     return deleted ? response({ success: true }) : response({ message: "Dieses Konto kann nicht entfernt werden." }, 400);
   } catch {
-    return response({ message: "Anmeldung derzeit nicht verfügbar. Datenbank und Migration 0011 prüfen." }, 503);
+    return response({ message: "Anmeldung derzeit nicht verfügbar. Datenbank und Migrationen 0011/0012 prüfen." }, 503);
   }
 }
 // Authentication belongs to api.<domain>/v1/auth/*; allow only its paired admin UI.
@@ -150,7 +140,23 @@ async function handleAdminAuth(request, env) {
   if (origin && origin !== allowedOrigin) result = response({ message: "Ursprung nicht erlaubt." }, 403);
   else if (request.method === "OPTIONS") {
     result = origin === allowedOrigin ? response(null, 200) : response({ message: "Ursprung nicht erlaubt." }, 403);
-  } else result = await processAdminAuth(request, env);
+  } else {
+    // Cheap location-local throttle before any D1 reads/writes or password hashing.
+    // Durable per-account/IP counters still apply to login attempts afterwards.
+    const path = url.pathname.slice(PREFIX.length);
+    if (request.method !== "GET" && ["login", "password", "users", "logout"].includes(path)) {
+      try {
+        if (!env.AUTH_RATE_LIMITER) throw new Error("Missing auth limiter");
+        const ip = request.headers.get("CF-Connecting-IP");
+        if (!ip && !localHost(url)) throw new Error("Missing trusted client address");
+        const limit = await env.AUTH_RATE_LIMITER.limit({ key: `auth:${ip || "local"}` });
+        if (!limit.success) result = response({ message: "Zu viele Anfragen. Bitte in einer Minute erneut versuchen." }, 429, { "Retry-After": "60" });
+      } catch {
+        result = response({ message: "Anmeldung derzeit nicht verfügbar." }, 503);
+      }
+    }
+    if (!result) result = await processAdminAuth(request, env);
+  }
   const headers = new Headers(result.headers);
   headers.set("Vary", "Origin");
   if (origin === allowedOrigin) {

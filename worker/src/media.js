@@ -4,6 +4,13 @@ import { isPublishedOnlineProjectMedia } from "./online-project-media.js";
 
 const MEDIA_PREFIX = "/media/v1/";
 const ADMIN_MEDIA_PREFIX = "/api/v1/admin/media/";
+const SAFE_MEDIA_TYPES = {
+  jpg: "image/jpeg", png: "image/png", webp: "image/webp", avif: "image/avif",
+  mp4: "video/mp4", webm: "video/webm", ogv: "video/ogg", vtt: "text/vtt; charset=utf-8",
+  pdf: "application/pdf", txt: "text/plain; charset=utf-8",
+  doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ppt: "application/vnd.ms-powerpoint", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+};
 const PRIVATE_MEDIA_CACHE = "private, no-store";
 // Publication can be revoked without changing the URL. Recheck it on every use.
 const PUBLIC_MEDIA_CACHE = "public, max-age=0, must-revalidate";
@@ -60,6 +67,11 @@ async function handleMediaRequest(request, env, url, preview = false) {
 
 		const headers = new Headers();
 		metadata.writeHttpMetadata(headers);
+		// Stored upload metadata must never turn a media URL into executable HTML.
+		const extension = key.split(".").pop();
+		headers.set("Content-Type", SAFE_MEDIA_TYPES[extension] || "application/octet-stream");
+		headers.set("Content-Security-Policy", "default-src 'none'; script-src 'none'; sandbox");
+		if (["doc", "docx", "ppt", "pptx"].includes(extension)) headers.set("Content-Disposition", "attachment");
 		headers.set("Cache-Control", preview ? PRIVATE_MEDIA_CACHE : PUBLIC_MEDIA_CACHE);
 		headers.set("X-Content-Type-Options", "nosniff");
 		headers.set("Accept-Ranges", "bytes");

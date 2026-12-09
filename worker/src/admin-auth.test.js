@@ -1,4 +1,4 @@
-import { beforeEach, afterEach, describe, it, expect } from "vitest";
+import { beforeEach, afterEach, describe, it, expect, vi } from "vitest";
 import { createDatabase } from "../test/helpers/database.js";
 import { hashPassword, verifyPassword } from "./passwords.js";
 import { authorizeAdmin } from "./access.js";
@@ -15,7 +15,7 @@ function request(path, { method = "GET", body, cookie, headers = {}, host = orig
   return new Request(`${host}${path}`, { method, headers: {
     ...(method !== "GET" ? { Origin: host === apiOrigin ? origin : host } : {}),
     ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
-    ...(cookie ? { Cookie: cookie } : {}), ...headers,
+    ...(cookie ? { Cookie: cookie } : {}), "CF-Connecting-IP": "192.0.2.1", ...headers,
   }, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) });
 }
 const auth = (path, options) => worker.fetch(request(`/v1/auth${path}`, { host: apiOrigin, ...options }), env);
@@ -30,7 +30,7 @@ beforeEach(async () => {
     return { bind: (...params) => statement(sql, params), first: async () => database.prepare(sql).get(...values) || null,
       all: async () => ({ results: database.prepare(sql).all(...values) }), run: async () => database.prepare(sql).run(...values) };
   }
-  env = { ADMIN_AUTH_MODE: "password", ADMIN_DEV_TOKEN: "ignored", SITE_DB: {
+  env = { AUTH_RATE_LIMITER: { limit: vi.fn(async () => ({ success: true })) }, ADMIN_AUTH_MODE: "password", ADMIN_DEV_TOKEN: "ignored", SITE_DB: {
     prepare: (sql) => statement(sql),
     batch: async (statements) => {
       database.exec("BEGIN");
@@ -40,10 +40,50 @@ beforeEach(async () => {
   }, ASSETS: { fetch: async (req) => new Response(new URL(req.url).pathname) } };
   ownerHash ||= await hashPassword(password);
   for (const [id, name, role] of [[ownerId, "owner", "owner"], [editorId, "editor", "editor"]])
-    database.prepare("INSERT INTO admin_users VALUES (?, ?, ?, ?, ?)").run(id, name, ownerHash, role, 1);
+    database.prepare("INSERT INTO admin_users (id, username, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)").run(id, name, ownerHash, role, 1);
 });
 afterEach(() => database.close());
 describe("password authentication through the real host router", () => {
+  it("rejects traffic before D1 when the edge limiter blocks, fails or is missing", async () => {
+    const prepare = vi.spyOn(env.SITE_DB, "prepare");
+    env.AUTH_RATE_LIMITER.limit.mockResolvedValue({ success: false });
+    const blocked = await auth("/login", { method: "POST", body: { username: "owner", password } });
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers.get("Retry-After")).toBe("60");
+    expect(prepare).not.toHaveBeenCalled();
+    env.AUTH_RATE_LIMITER.limit.mockRejectedValue(new Error("unavailable"));
+    expect((await auth("/login", { method: "POST", body: {} })).status).toBe(503);
+    delete env.AUTH_RATE_LIMITER;
+    expect((await auth("/login", { method: "POST", body: {} })).status).toBe(503);
+    expect(prepare).not.toHaveBeenCalled();
+  });
+  it("invalidates an old credential version even when session cleanup did not run", async () => {
+    const cookie = await login();
+    database.prepare("UPDATE admin_users SET credential_version = credential_version + 1 WHERE id = ?").run(ownerId);
+    expect(database.prepare("SELECT COUNT(*) AS n FROM admin_sessions").get().n).toBe(1);
+    expect((await auth("/session", { cookie })).status).toBe(401);
+  });
+  it("rejects ambiguous cookies and insecure production requests", async () => {
+    const cookie = await login();
+    expect((await auth("/session", { cookie: `${cookie}; ${cookie}` })).status).toBe(401);
+    expect(await authorizeAdmin(request("/", { host: "http://admin.mirokit.com", cookie }), env)).toBeNull();
+  });
+  it("enforces script and framing restrictions on login, settings and the content desk", async () => {
+    const cookie = await login();
+    for (const [host, paths] of [[origin, ["/login/", "/", "/settings/", "/status/"]], ["http://localhost:8787", ["/admin/login/"]]]) {
+      for (const path of paths) {
+        const result = await worker.fetch(request(path, { host, cookie }), env);
+        expect(result.status).toBe(200);
+        const csp = result.headers.get("Content-Security-Policy");
+        expect(csp).toContain("script-src 'self';");
+        expect(csp).toContain("script-src-attr 'none'");
+        expect(csp).toContain("frame-ancestors 'none'");
+        expect(csp).toContain("base-uri 'none'");
+        expect(csp).not.toContain("unsafe-eval");
+        expect(result.headers.get("X-Frame-Options")).toBe("DENY");
+      }
+    }
+  });
   it("handles /v1/auth/ directly without an internal /api prefix", async () => {
     const result = await handleAdminAuth(request("/v1/auth/login", {
       host: apiOrigin, method: "POST", body: { username: "owner", password },
