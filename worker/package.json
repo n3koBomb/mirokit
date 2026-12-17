@@ -15,7 +15,7 @@
     "audit": "npm audit --audit-level=low"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "1.11.1",
+    "@cloudflare/vitest-plugin": "1.11.3",
     "@vitest/ui": "5.1.2",
     "parse5": "8.1.1",
     "vitest": "5.1.2",
