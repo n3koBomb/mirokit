@@ -11,10 +11,8 @@
   min-height: 76px;
   padding: 12px clamp(16px, 5vw, 72px);
   border-bottom: 1px solid rgba(21, 101, 255, 0.16);
-  background: rgba(255, 255, 255, 0.88);
+  background: var(--theme-surface-1);
   box-shadow: 0 8px 26px rgba(21, 101, 255, 0.08);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
   font-family: "Montserrat", sans-serif;
 }
 
@@ -52,7 +50,8 @@
   color: var(--theme-link, #145fe8);
   font-size: .8125rem;
   font-weight: 800;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
@@ -75,14 +74,12 @@
   min-width: 0;
 }
 
-.subpage-contact,
-.subpage-theme,
-.subpage-lang {
+.subpage-header :is(.subpage-contact, .subpage-theme, .subpage-lang) {
   min-height: 38px;
   border: 1px solid rgba(1, 51, 123, 0.16);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.72);
-  color: #01337b;
+  color: var(--action-hover);
   font: 800 .75rem/1.25 "Montserrat", sans-serif;
   letter-spacing: 0.04em;
 }
@@ -116,7 +113,7 @@
 
 body.theme-dark .subpage-header {
   border-bottom-color: rgba(140, 183, 255, 0.24);
-  background: rgba(8, 21, 45, 0.88);
+  background: var(--theme-surface-1);
   box-shadow: 0 8px 26px rgba(0, 0, 0, 0.2);
 }
 
@@ -126,6 +123,15 @@ body.theme-dark .subpage-lang {
   border-color: rgba(140, 183, 255, 0.28);
   background: rgba(20, 42, 78, 0.86);
   color: #f3f7ff;
+}
+
+.subpage-header :is(.subpage-home, .subpage-contact, .subpage-theme, .subpage-lang):active {
+  background: var(--theme-surface-3);
+}
+
+body.theme-dark .subpage-header :is(.subpage-home, .subpage-contact, .subpage-theme, .subpage-lang):is(:hover, :focus-visible) {
+  border-color: var(--theme-link);
+  background: var(--theme-surface-hover);
 }
 
 .privacy-page .privacy-main {
@@ -158,9 +164,7 @@ body.theme-dark .subpage-lang {
     gap: 6px;
   }
 
-  .subpage-contact,
-  .subpage-theme,
-  .subpage-lang {
+  .subpage-header :is(.subpage-contact, .subpage-theme, .subpage-lang) {
     min-height: 36px;
   }
 
@@ -208,7 +212,7 @@ body.theme-dark .subpage-lang {
 .subpage-header :focus-visible { outline: 3px solid var(--theme-focus); outline-offset: 2px; }
 @media (max-width: 44em), (max-height: 30em) {
   .subpage-header { position: static; display: flex; flex-wrap: wrap; }
-  .subpage-actions { flex-wrap: wrap; }
+  .subpage-actions { flex-wrap: wrap; margin-inline-start: auto; }
   .subpage-home { white-space: normal; }
 }
 @media (min-width: 44em) and (min-height: 30em) {

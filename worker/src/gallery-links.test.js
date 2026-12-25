@@ -172,7 +172,7 @@ describe('Gallery media links', () => {
     const app = page('?folder=summer&photo=photo-3', { success: false });
     await app.flush();
     expect(app.get('galleryViewer').open).not.toBe(true);
-    expect(app.get('galleryStatusText').textContent).toBe('ga_load_error');
+    expect(app.get('galleryStatusText').textContent).toBe('ga_archive_fallback');
     app.context.fetch.mockResolvedValueOnce({ ok: true, json: async () => data });
     await app.get('galleryRetry').emit('click');
     await app.flush();

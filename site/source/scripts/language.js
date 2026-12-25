@@ -52,8 +52,6 @@ const T = {
       menu_partnerContacts: "Контакты партнёров",
       menu_cooperation: "Сотрудничество",
       menu_press: "Для прессы",
-      mobile_fastChip: "Присоединяйтесь!",
-      mobile_note: "Меню закрывается после нажатия на ссылку или на область за пределами меню.",
       val_tag: "Наши ценности",
       val_title: 'На чём строится <span class="tx-red">МИРоКИТ</span>',
       val_sub: "Три кита нашего клуба — основа каждого мероприятия",
@@ -190,8 +188,6 @@ const T = {
       menu_partnerContacts: "Partner Contacts",
       menu_cooperation: "Cooperation",
       menu_press: "Press",
-      mobile_fastChip: "Join us!",
-      mobile_note: "The menu closes after you select a link or click outside the menu.",
       val_tag: "Our Values",
       val_title: 'What <span class="tx-red">MIRoKIT</span> stands for',
       val_sub: "Three pillars of our club — the foundation of every event",
@@ -313,8 +309,6 @@ const T = {
       menu_partnerContacts: "Partnerkontakte",
       menu_cooperation: "Kooperation",
       menu_press: "Presse",
-      mobile_fastChip: "Mitmachen!",
-      mobile_note: "Das Menü schließt nach einem Link-Klick oder einem Außenklick.",
       val_tag: "Unsere Werte",
       val_title: 'Wofür <span class="tx-red">MIRoKIT</span> steht',
       val_sub: "Drei Säulen unseres Clubs — die Basis jeder Veranstaltung",
@@ -651,6 +645,8 @@ const extraTranslations = {
       send_message: "Отправить сообщение",
       quick_join: "Вступить в Лигу",
       quick_join_desc: "Подать заявку на участие",
+      quick_contact: "Связь",
+      quick_contact_desc: "Связаться с нами",
       quick_tournaments: "Турниры",
       quick_tournaments_desc: "Регистрация участников",
       quick_online: "Онлайн-конкурсы",
@@ -698,7 +694,6 @@ const extraTranslations = {
       required_note: "Обязательные поля.",
       submit_application: "Подать заявку",
       page_title: "МИРоКИТ — Игра, творчество, диалог, общение",
-      hero_live: "LIVE / WORLDWIDE",
       hero_card_tag: "PLAY / CREATE / CONNECT",
       logo_about_alt: "Логотип раздела «О нас» МИРоКИТ",
       partner_logo_label: "Логотипы партнёров МИРоКИТ",
@@ -773,7 +768,6 @@ Object.assign(T.en, {
    close: "Close",
    intro_open: "OPEN TO EVERY CULTURE",
    intro_scroll: "SCROLL TO EXPLORE",
-   hero_live: "LIVE / WORLDWIDE",
    hero_card_tag: "PLAY / CREATE / CONNECT",
    live_feed: "LIVE FEED / 03",
    news_title: "OUR NEWS",
@@ -1010,6 +1004,8 @@ Object.assign(T.en, {
    send_message: "Send message",
    quick_join: "Join the League",
    quick_join_desc: "Submit a participation request",
+   quick_contact: "Contact us",
+   quick_contact_desc: "Get in touch with us",
    quick_tournaments: "Tournaments",
    quick_tournaments_desc: "Participant registration",
    quick_online: "Online competitions",
@@ -1099,7 +1095,6 @@ Object.assign(T.de, {
    close: "Schließen",
    intro_open: "OFFEN FÜR JEDE KULTUR",
    intro_scroll: "ZUM ENTDECKEN SCROLLEN",
-   hero_live: "LIVE / WELTWEIT",
    hero_card_tag: "PLAY / CREATE / CONNECT",
    live_feed: "LIVE-FEED / 03",
    news_title: "UNSERE NEWS",
@@ -1336,6 +1331,8 @@ Object.assign(T.de, {
    send_message: "Nachricht senden",
    quick_join: "Der Liga beitreten",
    quick_join_desc: "Teilnahmeantrag stellen",
+   quick_contact: "Kontakt aufnehmen",
+   quick_contact_desc: "Kontaktieren Sie uns",
    quick_tournaments: "Turniere",
    quick_tournaments_desc: "Teilnehmende registrieren",
    quick_online: "Online-Wettbewerbe",
@@ -2491,8 +2488,10 @@ Object.assign(T.en, {
    "ga_intro": "The people, ideas and adventures that bring us together. Take a closer look at life in MIRoKIT.",
    "ga_explore": "Explore the collection",
    "ga_collection": "Our shared archive",
-   "ga_discover": "Choose a folder, then enter the story",
-   "ga_library_intro": "Open a folder to browse its images without extra labels.",
+   "ga_discover": "Photos and videos",
+   "hero_photo": "MIRoKIT participants in project shirts",
+   "ga_archive_fallback": "The collection is unavailable. Showing saved archive photos.",
+   "ga_empty_photo": "There are no photos in this folder yet.",
    "ga_folder_label": "PHOTO FOLDER",
    "ga_back": '<i class="fas fa-arrow-left"></i> Back to folders',
    "ga_folder": "Folder",
@@ -2525,8 +2524,10 @@ Object.assign(T.de, {
    "ga_intro": "Menschen, Ideen und Abenteuer, die uns verbinden. Entdecke das Leben bei MIRoKIT aus nächster Nähe.",
    "ga_explore": "Sammlung entdecken",
    "ga_collection": "Unser gemeinsames Archiv",
-   "ga_discover": "Wähle einen Ordner und öffne seine Geschichte",
-   "ga_library_intro": "Öffne einen Ordner, um seine Bilder ohne zusätzliche Beschriftungen zu sehen.",
+   "ga_discover": "Fotos und Videos",
+   "hero_photo": "MIRoKIT-Teilnehmende in Projektshirts",
+   "ga_archive_fallback": "Die Sammlung ist nicht erreichbar. Du siehst gespeicherte Archivfotos.",
+   "ga_empty_photo": "Dieser Ordner enthält noch keine Fotos.",
    "ga_folder_label": "FOTOORDNER",
    "ga_back": '<i class="fas fa-arrow-left"></i> Zurück zu den Ordnern',
    "ga_folder": "Ordner",
@@ -2559,8 +2560,10 @@ Object.assign(T.ru, {
    "ga_intro": "Люди, идеи и приключения, которые нас объединяют. Посмотрите на жизнь МИРоКИТ поближе.",
    "ga_explore": "Открыть коллекцию",
    "ga_collection": "Наш общий архив",
-   "ga_discover": "Выберите папку и откройте её историю",
-   "ga_library_intro": "Откройте папку, чтобы увидеть фотографии без лишних подписей.",
+   "ga_discover": "Фото и видео",
+   "hero_photo": "Участники МИРоКИТ в футболках проекта",
+   "ga_archive_fallback": "Коллекция недоступна. Показаны сохранённые фотографии из архива.",
+   "ga_empty_photo": "В этой папке пока нет фотографий.",
    "ga_folder_label": "ФОТОПАПКА",
    "ga_back": '<i class="fas fa-arrow-left"></i> Назад к папкам',
    "ga_folder": "",
@@ -2587,55 +2590,6 @@ Object.assign(T.ru, {
    "ga_empty_video": "Новые видео появятся здесь после публикации. А пока посмотрите наши фотографии.",
    "ga_selected": "Избранное"
 });
-
-/**
- * Select the initial language from the host that opened the site.
- *
- * Development hosts are German by default. Russian domains are always
- * Russian. On .com domains, only German and English device locales are
- * recognised; every other locale falls back to English.
- */
-function detectInitialLanguage(hostname = window.location.hostname, browserLanguage = window.navigator.language) {
-   const newsLanguage = /^\/(?:news(?:\/|$)|(?:site\/)?page\/news(?:\/|$))/.test(window.location.pathname) ? new URLSearchParams(window.location.search).get("lang") : null;
-   if (["de", "en", "ru"].includes(newsLanguage)) return newsLanguage;
-   const host = String(hostname || "")
-      .toLowerCase()
-      .replace(/\.$/, "");
-   const deviceLanguage = String(browserLanguage || "").toLowerCase();
-
-   if (host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]") return "de";
-   if (host.endsWith(".ru")) return "ru";
-   if (host.endsWith(".com")) {
-      if (deviceLanguage.startsWith("de")) return "de";
-      if (deviceLanguage.startsWith("en")) return "en";
-      return "en";
-   }
-
-   return "en";
-}
-
-let currentLang = detectInitialLanguage();
-
-function applyLanguageAttributes(dictionary) {
-   document.querySelectorAll("[data-i18n-attrs]").forEach((element) => {
-      element.dataset.i18nAttrs.split(",").forEach((definition) => {
-         const [attribute, key] = definition.split(":").map((part) => part.trim());
-         if (attribute && key && dictionary[key] !== undefined) element.setAttribute(attribute, dictionary[key]);
-      });
-   });
-}
-
-function syncLanguageThemeLabels(dictionary) {
-   document.querySelectorAll("[data-theme-toggle]").forEach((toggle) => {
-      const isDark = document.documentElement.dataset.theme === "dark";
-      const label = dictionary[isDark ? "theme_light" : "theme_dark"];
-      if (!label) return;
-      toggle.setAttribute("aria-label", label);
-      toggle.setAttribute("title", label);
-      const text = toggle.querySelector(".theme-toggle-label");
-      if (text) text.textContent = label;
-   });
-}
 
 Object.assign(T.ru, {
    history_eyebrow: `История`,
@@ -2841,13 +2795,8 @@ Object.assign(T.de, {
    cp_home_aria: "Zur MIRoKIT-Startseite",
    cp_tabs_aria: "Seitenbereiche",
    cp_legal: "Impressum",
-   cp_eyebrow: "MIRoKIT / Die Menschen dahinter",
-   cp_title_1: "Hinter der Seite.",
-   cp_title_2: "Mitten im Projekt.",
-   cp_intro: "Eine Idee braucht Menschen, die sie weiterdenken. Eine Website braucht Hände, die sie pflegen. Hier bekommen die Menschen hinter MIRoKIT ein Gesicht.",
    cp_orbit: "Gemeinsam gemacht.",
-   cp_blueprint: "Von der ersten Idee bis zum letzten Pixel.",
-   cp_team_title: "Drei Perspektiven. Ein gemeinsames Projekt.",
+   cp_team_title: "Das MIRoKIT-Team",
    cp_role_code: "Website & Pflege",
    cp_role_idea: "Idee & Impuls",
    cp_role_team: "Inhalte & Redaktion",
@@ -2864,7 +2813,6 @@ Object.assign(T.de, {
    cp_tag_idea: "Ideen",
    cp_tag_method: "Methodik",
    cp_tag_concept: "Konzept",
-   cp_social_pending: "Social-Media-Links folgen",
    cp_team_kicker: "Die Klarheit hinter den Inhalten",
    cp_team_bio: "Elena Hieb entwickelte das szenische Spielkonzept und ergänzte, strukturierte und redigierte die methodischen Begleitmaterialien. Ihre Arbeit bildet eine inhaltliche Grundlage dafür, das Projekt auf dieser Website verständlich und zusammenhängend vorzustellen.",
    cp_tag_scenario: "Spielkonzept",
@@ -2898,13 +2846,8 @@ Object.assign(T.en, {
    cp_home_aria: "Back to the MIRoKIT homepage",
    cp_tabs_aria: "Page sections",
    cp_legal: "Legal notice",
-   cp_eyebrow: "MIRoKIT / The people behind it",
-   cp_title_1: "Behind the website.",
-   cp_title_2: "At the heart of the project.",
-   cp_intro: "An idea needs people to take it further. A website needs hands to care for it. Meet the people behind MIRoKIT.",
    cp_orbit: "Made together.",
-   cp_blueprint: "From the first idea to the last pixel.",
-   cp_team_title: "Three perspectives. One shared project.",
+   cp_team_title: "The MIRoKIT team",
    cp_role_code: "Website & maintenance",
    cp_role_idea: "Ideas & inspiration",
    cp_role_team: "Content & editing",
@@ -2921,7 +2864,6 @@ Object.assign(T.en, {
    cp_tag_idea: "Ideas",
    cp_tag_method: "Methodology",
    cp_tag_concept: "Concept",
-   cp_social_pending: "Social links to follow",
    cp_team_kicker: "The clarity behind the content",
    cp_team_bio: "Elena Hieb developed the game's scenario concept and expanded, structured and edited the methodological materials. Her work provides a content foundation for presenting the project clearly and coherently on this website.",
    cp_tag_scenario: "Game concept",
@@ -2955,13 +2897,8 @@ Object.assign(T.ru, {
    cp_home_aria: "На главную страницу МИРоКИТ",
    cp_tabs_aria: "Разделы страницы",
    cp_legal: "Выходные данные",
-   cp_eyebrow: "МИРоКИТ / Люди за проектом",
-   cp_title_1: "За страницами сайта.",
-   cp_title_2: "В самом сердце проекта.",
-   cp_intro: "Идее нужны люди, которые помогут ей развиваться. Сайту — руки, которые будут о нём заботиться. Здесь можно познакомиться с людьми, стоящими за МИРоКИТ.",
    cp_orbit: "Создано вместе.",
-   cp_blueprint: "От первой идеи до последнего пикселя.",
-   cp_team_title: "Три взгляда. Один общий проект.",
+   cp_team_title: "Команда МИРоКИТ",
    cp_role_code: "Сайт и его поддержка",
    cp_role_idea: "Идея и вдохновение",
    cp_role_team: "Материалы и редактура",
@@ -2978,7 +2915,6 @@ Object.assign(T.ru, {
    cp_tag_idea: "Идеи",
    cp_tag_method: "Методика",
    cp_tag_concept: "Концепция",
-   cp_social_pending: "Ссылки на соцсети появятся позже",
    cp_team_kicker: "Ясность, стоящая за материалами",
    cp_team_bio: "Елена Хиб разработала сценарную концепцию игры, дополнила, систематизировала и отредактировала методические материалы. Её работа служит содержательной основой для понятного и целостного представления проекта на этом сайте.",
    cp_tag_scenario: "Концепция игры",
@@ -3052,14 +2988,60 @@ Object.assign(T.ru, {
    home_partners_subtitle: "Наши партнёры и друзья",
 });
 
+// Homepage runtime
+// A shared link may override the saved preference for this visit only.
+function detectInitialLanguage(hostname = window.location.hostname, browserLanguage = window.navigator.language) {
+   const supported = ["de", "en", "ru"];
+   const requested = new URLSearchParams(window.location.search).get("lang");
+   if (supported.includes(requested)) return requested;
+   try {
+      const saved = localStorage.getItem("mirokitLang");
+      if (supported.includes(saved)) return saved;
+   } catch {
+      // Storage is optional in private or restricted browsing.
+   }
+   const host = String(hostname || "")
+      .toLowerCase()
+      .replace(/\.$/, "");
+   const deviceLanguage = String(browserLanguage || "").toLowerCase();
+
+   if (host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]") return "de";
+   if (host.endsWith(".ru")) return "ru";
+   if (host.endsWith(".com")) {
+      if (deviceLanguage.startsWith("de")) return "de";
+      if (deviceLanguage.startsWith("en")) return "en";
+      return "en";
+   }
+
+   return "en";
+}
+
+let currentLang = detectInitialLanguage();
+
+function applyLanguageAttributes(dictionary) {
+   document.querySelectorAll("[data-i18n-attrs]").forEach((element) => {
+      element.dataset.i18nAttrs.split(",").forEach((definition) => {
+         const [attribute, key] = definition.split(":").map((part) => part.trim());
+         if (attribute && key && dictionary[key] !== undefined) element.setAttribute(attribute, dictionary[key]);
+      });
+   });
+}
+
+function syncLanguageThemeLabels(dictionary) {
+   document.querySelectorAll("[data-theme-toggle]").forEach((toggle) => {
+      const isDark = document.documentElement.dataset.theme === "dark";
+      const label = dictionary[isDark ? "theme_light" : "theme_dark"];
+      if (!label) return;
+      toggle.setAttribute("aria-label", label);
+      toggle.setAttribute("title", label);
+      const text = toggle.querySelector(".theme-toggle-label");
+      if (text) text.textContent = label;
+   });
+}
+
 function setLang(lang) {
    const dictionary = T[lang] || T.ru;
    currentLang = T[lang] ? lang : "ru";
-   try {
-      localStorage.setItem("mirokitLang", currentLang);
-   } catch {
-      // The language still applies to the current page when storage is blocked.
-   }
    document.documentElement.lang = currentLang;
    document.querySelectorAll("[data-key]").forEach((element) => {
       const value = dictionary[element.dataset.key];
@@ -3071,7 +3053,11 @@ function setLang(lang) {
       if (value !== undefined && element.dataset.i18nAttr) element.setAttribute(element.dataset.i18nAttr, value);
    });
    applyLanguageAttributes(dictionary);
-   document.querySelectorAll(".lang-btn").forEach((button) => button.classList.toggle("on", button.dataset.lang === currentLang));
+   document.querySelectorAll(".lang-btn").forEach((button) => {
+      const selected = button.dataset.lang === currentLang;
+      button.classList.toggle("on", selected);
+      button.setAttribute("aria-pressed", String(selected));
+   });
    document.querySelectorAll("[data-lang-select]").forEach((select) => {
       select.value = currentLang;
    });
@@ -3079,6 +3065,50 @@ function setLang(lang) {
    document.dispatchEvent(new CustomEvent("mirokit:languagechange", { detail: { lang: currentLang } }));
 }
 
-document.querySelectorAll(".lang-btn").forEach((button) => button.addEventListener("click", () => setLang(button.dataset.lang)));
-document.querySelectorAll("[data-lang-select]").forEach((select) => select.addEventListener("change", () => setLang(select.value)));
-setLang(currentLang);
+// Standalone pages have all dictionaries. The homepage build loads one at a time.
+let languageRequest = 0;
+async function chooseLanguage(lang, initial = false) {
+   if (!["de", "en", "ru"].includes(lang)) return;
+   const request = ++languageRequest;
+   if (!T[lang] && window.mirokitLocales) {
+      try {
+         const response = await fetch(window.mirokitLocales[lang], { signal: AbortSignal.timeout(2500) });
+         if (!response.ok) throw new Error("Missing translation");
+         T[lang] = await response.json();
+      } catch {
+         if (request !== languageRequest) return;
+
+         if (initial) T.ru = {};
+         else { setLang(currentLang); return; }
+      }
+   }
+   if (request !== languageRequest) return;
+   if (initial) { setLang(lang); return; }
+   try {
+      localStorage.setItem("mirokitLang", lang);
+   } catch {
+      // Continue applying the selection even without persistent storage.
+   }
+   const url = new URL(location.href);
+   if (url.searchParams.has("lang")) {
+      url.searchParams.set("lang", lang);
+      history.replaceState(history.state, "", url);
+   }
+   setLang(lang);
+}
+
+function bindLanguageControls() {
+   document.querySelectorAll(".lang-btn").forEach((button) => button.addEventListener("click", () => chooseLanguage(button.dataset.lang)));
+   document.querySelectorAll("[data-lang-select]").forEach((select) => select.addEventListener("change", () => chooseLanguage(select.value)));
+}
+
+if (window.mirokitLocales) {
+   document.documentElement.classList.add("translating");
+   window.mirokitLanguageReady = chooseLanguage(currentLang, true).finally(() => {
+      document.documentElement.classList.remove("translating");
+      bindLanguageControls();
+   });
+} else {
+   bindLanguageControls();
+   setLang(currentLang);
+}

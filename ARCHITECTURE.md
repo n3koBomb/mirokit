@@ -4,14 +4,14 @@ Stand: **18. Oktober 2026**, lokaler Quellcode. Dieses Dokument beschreibt imple
 
 ## Laufzeit und Routing
 
-`site/` ist der Document Root von Workers Static Assets. HTML/CSS/Vanilla JavaScript werden ohne Frontend-Build ausgeliefert. Der Worker empfängt die in `assets.run_worker_first` genannten Pfade, führt API-, Authentifizierungs-, Medien- und Dokumentlogik aus und delegiert übrige Requests an `env.ASSETS.fetch`.
+`site/` enthält den Quellstand. Wrangler ruft `worker/scripts/build-site.mjs` auf und verwendet `worker/build/site/` als Document Root. Die Startseite lädt gebündelte Styles, lokale Schriften und ein Sprachpaket. News und Kontakt werden bei Bedarf geladen. Der Worker empfängt die in `assets.run_worker_first` genannten Pfade, führt API-, Authentifizierungs-, Medien- und Dokumentlogik aus und delegiert übrige Requests an `env.ASSETS.fetch`.
 
 Seit der [Subdomain-Umstellung](docs/subdomain-migration.md) ist `assets.run_worker_first: true` gesetzt. `service-routing.js` trennt Website, `admin.<domain>` und `api.<domain>` vor jeder Asset-Auslieferung, authentifiziert den Admin-Host und übersetzt `/v1/...` intern in bestehende Handlerpfade. Die API-Pfade in diesem Dokument bezeichnen diese internen/lokalen Verträge; produktive öffentliche Aufrufe verwenden `https://api.<domain>/v1/...`, geschützte Verwaltung `https://admin.<domain>/v1/admin/...`. [Cloudflare dokumentiert die Worker-first-Reihenfolge](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/).
 
 ```mermaid
 flowchart LR
   B[Browser] --> W[Worker-Routing]
-  W --> A[Static Assets: site]
+  W --> A[Static Assets: worker/build/site]
   W --> U[Admin-Authentifizierung]
   U --> C[Validierung und Content-Handler]
   C --> D[D1]

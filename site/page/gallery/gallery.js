@@ -457,7 +457,7 @@ function render() {
   $('galleryCollectionTitle').removeAttribute('data-key');
   $('galleryCollectionSubtitle').textContent = view === 'photos' && activeFolder
     ? folderSubtitle(folder)
-    : t('ga_library_intro');
+    : '';
   $('galleryCollectionSubtitle').hidden = !$('galleryCollectionSubtitle').textContent;
 
   $('galleryBack').hidden =
@@ -484,10 +484,10 @@ function render() {
   $('galleryStatusText').textContent =
     t(
       resource.state === 'error'
-        ? 'ga_load_error'
+        ? (view === 'photos' && !resource.folders.length ? 'ga_archive_fallback' : 'ga_load_error')
         : query
           ? 'ga_no_results'
-          : 'ga_empty_video'
+          : view === 'photos' ? 'ga_empty_photo' : 'ga_empty_video'
     );
 
   $('galleryRetry').hidden =

@@ -53,21 +53,72 @@ import { apiUrl } from "./service-urls.js";
 
    const turnstileState = new Map();
 
-   function showContactToast(message) {
-      const toast = document.getElementById("toast");
+   /* global T, currentLang */
+   const messages = {
+      de: {
+         activities: "Bitte mindestens einen Tätigkeitsbereich auswählen.",
+         goals: "Bitte mindestens ein Ziel für den Liga-Beitritt auswählen.",
+         country: "Bitte gib ein Land ein.",
+         checking: "Sicherheitsprüfung läuft…",
+         blocked: "Sicherheitsprüfung nicht abgeschlossen. Versuche es erneut oder schreibe an",
+         retry: "Sicherheitsprüfung wiederholen",
+         sending: "Wird gesendet…",
+         sent: "Deine Nachricht wurde gesendet.",
+         applied: "Dein Liga-Antrag wurde gesendet.",
+         preview: "Lokaler Test abgeschlossen. Es wurde keine E-Mail gesendet.",
+         failed: "Versand fehlgeschlagen. Prüfe deine Angaben und versuche es erneut.",
+         timeout: "Keine Antwort vom Server. Der Versand konnte nicht bestätigt werden.",
+         limited: "Zu viele Anfragen. Bitte versuche es später erneut.",
+      },
+      en: {
+         activities: "Select at least one area of activity.",
+         goals: "Select at least one reason for joining the League.",
+         country: "Enter a country.",
+         checking: "Running security check…",
+         blocked: "Security check incomplete. Try again or email",
+         retry: "Retry security check",
+         sending: "Sending…",
+         sent: "Your message has been sent.",
+         applied: "Your League application has been sent.",
+         preview: "Local test complete. No email was sent.",
+         failed: "Could not send. Check your entries and try again.",
+         timeout: "The server did not respond. Delivery could not be confirmed.",
+         limited: "Too many requests. Please try again later.",
+      },
+      ru: {
+         activities: "Выберите хотя бы одно направление деятельности.",
+         goals: "Выберите хотя бы одну цель вступления в Лигу.",
+         country: "Укажите страну.",
+         checking: "Идёт проверка безопасности…",
+         blocked: "Проверка безопасности не завершена. Повторите попытку или напишите на",
+         retry: "Повторить проверку",
+         sending: "Отправка…",
+         sent: "Ваше сообщение отправлено.",
+         applied: "Ваша заявка на вступление в Лигу отправлена.",
+         preview: "Локальная проверка завершена. Письмо не отправлено.",
+         failed: "Не удалось отправить. Проверьте данные и повторите попытку.",
+         timeout: "Сервер не ответил. Отправка не подтверждена.",
+         limited: "Слишком много запросов. Повторите попытку позже.",
+      },
+   };
 
-      if (!toast) {
-         console.info(message);
-         return;
+   const text = (key) => (messages[document.documentElement.lang] || messages.en)[key];
+
+   function renderFeedback(config) {
+      const state = turnstileState.get(config.type);
+      const button = getSubmitButton(config.element);
+      button.disabled = !state.ready || state.sending;
+      button.setAttribute("aria-disabled", String(button.disabled));
+      button.setAttribute("aria-busy", String(state.sending));
+      const label = button.querySelector("[data-submit-label]");
+      label.textContent = state.sending ? text("sending") : (T[currentLang]?.[label.dataset.key] || label.textContent);
+      state.resultNode.textContent = state.result ? text(state.result) : "";
+      state.securityNode.textContent = state.security ? text(state.security) : "";
+      state.retry.hidden = state.security !== "blocked" || state.sending;
+      state.retry.textContent = text("retry");
+      if (state.security === "blocked") {
+         state.securityNode.append(" ", document.getElementById("contactFallback").content.cloneNode(true));
       }
-
-      toast.textContent = message;
-      toast.classList.add("show");
-
-      window.clearTimeout(showContactToast.timer);
-      showContactToast.timer = window.setTimeout(() => {
-         toast.classList.remove("show");
-      }, 3600);
    }
 
    function formDataToObject(form) {
@@ -92,64 +143,7 @@ import { apiUrl } from "./service-urls.js";
       return form?.querySelector('button[type="submit"]') || null;
    }
 
-   function setSubmitting(button, submitting) {
-      if (!button) return;
-
-      if (submitting) {
-         button.dataset.originalHtml = button.innerHTML;
-         button.disabled = true;
-         button.setAttribute("aria-busy", "true");
-         button.innerHTML = `
-            <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
-            <span>Wird gesendet…</span>
-         `;
-      } else {
-         button.removeAttribute("aria-busy");
-
-         if (button.dataset.originalHtml) {
-            button.innerHTML = button.dataset.originalHtml;
-            delete button.dataset.originalHtml;
-         }
-      }
-   }
-
-   function setSecurityReady(config, ready) {
-      const button = getSubmitButton(config.element);
-      const state = turnstileState.get(config.type);
-
-      if (state) state.ready = ready;
-
-      if (!button || button.getAttribute("aria-busy") === "true") {
-         return;
-      }
-
-      button.disabled = !ready;
-      button.setAttribute("aria-disabled", String(!ready));
-   }
-
-   function waitForTurnstile(timeoutMs = 15000) {
-      return new Promise((resolve, reject) => {
-         const started = Date.now();
-
-         const check = () => {
-            if (window.turnstile?.render) {
-               resolve(window.turnstile);
-               return;
-            }
-
-            if (Date.now() - started >= timeoutMs) {
-               reject(new Error("Cloudflare Turnstile konnte nicht geladen werden."));
-               return;
-            }
-
-            window.setTimeout(check, 100);
-         };
-
-         check();
-      });
-   }
-
-   let turnstileScriptPromise = null;
+   let turnstileScriptPromise;
 
    function loadTurnstileScript() {
       if (window.turnstile?.render) return Promise.resolve(window.turnstile);
@@ -157,56 +151,79 @@ import { apiUrl } from "./service-urls.js";
 
       turnstileScriptPromise = new Promise((resolve, reject) => {
          const script = document.createElement("script");
+         const fail = () => {
+            window.clearTimeout(timer);
+            script.remove();
+            turnstileScriptPromise = null;
+            reject(new Error("Turnstile unavailable"));
+         };
+         const timer = window.setTimeout(fail, 15000);
          script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
          script.async = true;
-         script.onload = () => waitForTurnstile().then(resolve, reject);
-         script.onerror = () => reject(new Error("Cloudflare Turnstile konnte nicht geladen werden."));
+         script.onload = () => {
+            if (!window.turnstile?.render) return fail();
+            window.clearTimeout(timer);
+            resolve(window.turnstile);
+         };
+         script.onerror = fail;
          document.head.append(script);
       });
-
       return turnstileScriptPromise;
    }
 
-   function resetTurnstile(config) {
+   function widgetSize(container) {
+      return getComputedStyle(container).getPropertyValue("--turnstile-size").trim() || "flexible";
+   }
+
+   async function startCheck(config) {
       const state = turnstileState.get(config.type);
-      if (!state) return;
-
-      state.token = "";
-      state.ready = false;
-      setSecurityReady(config, false);
-
-      if (window.turnstile && state.widgetId !== null) {
-         try {
-            window.turnstile.reset(state.widgetId);
-         } catch (error) {
-            console.warn("[MIRoKIT] Turnstile reset failed:", error);
+      const attempt = ++state.attempt;
+      const update = (security, token = "") => {
+         if (state.attempt !== attempt) return;
+         state.token = token;
+         state.ready = Boolean(token);
+         state.security = security;
+         renderFeedback(config);
+      };
+      update("checking");
+      const blocked = () => update("blocked");
+      try {
+         if (!IS_LOCAL && TURNSTILE_PLACEHOLDERS.has(TURNSTILE_SITE_KEY)) {
+            return blocked();
          }
+         const turnstile = await loadTurnstileScript();
+         if (state.attempt !== attempt) return;
+         if (state.widgetId !== null) turnstile.remove(state.widgetId);
+         const container = document.getElementById(config.turnstileContainerId);
+         state.size = widgetSize(container);
+         state.widgetId = turnstile.render(container, {
+            sitekey: TURNSTILE_SITE_KEY,
+            action: config.action,
+            theme: "auto",
+            language: document.documentElement.lang,
+            size: state.size,
+            callback: (token) => update("", token),
+            "error-callback": blocked,
+            "expired-callback": blocked,
+            "timeout-callback": blocked,
+         });
+      } catch {
+         blocked();
       }
    }
 
    function validateLeagueGroups(form) {
       if (form.id !== "leagueForm") return true;
 
-      const groups = [
-         {
-            name: "activities",
-            message: "Bitte mindestens einen Tätigkeitsbereich auswählen.",
-         },
-         {
-            name: "goals",
-            message: "Bitte mindestens ein Ziel für den Liga-Beitritt auswählen.",
-         },
-      ];
-
-      for (const group of groups) {
-         const inputs = [...form.querySelectorAll(`input[name="${group.name}"]`)];
+      for (const name of ["activities", "goals"]) {
+         const inputs = [...form.querySelectorAll(`input[name="${name}"]`)];
          if (!inputs.length) continue;
 
          const valid = inputs.some((input) => input.checked);
          inputs.forEach((input) => input.setCustomValidity(""));
 
          if (!valid) {
-            inputs[0].setCustomValidity(group.message);
+            inputs[0].setCustomValidity(text(name));
             inputs[0].reportValidity();
             return false;
          }
@@ -220,7 +237,7 @@ import { apiUrl } from "./service-urls.js";
       if (!country) return true;
 
       const valid = country.value.trim() !== "";
-      country.setCustomValidity(valid ? "" : "Bitte gib ein gültiges Land ein.");
+      country.setCustomValidity(valid ? "" : text("country"));
       return valid;
    }
 
@@ -229,7 +246,7 @@ import { apiUrl } from "./service-urls.js";
       if (!country) return;
 
       const validate = () => validateCountry(form);
-      country.addEventListener("change", validate);
+      country.addEventListener("input", validate);
       validate();
    }
 
@@ -248,38 +265,13 @@ import { apiUrl } from "./service-urls.js";
       }
    }
 
-   function getTurnstileToken(config) {
-      const state = turnstileState.get(config.type);
-      if (!state) return "";
-
-      if (state.token) return state.token;
-
-      if (window.turnstile && state.widgetId !== null) {
-         try {
-            return window.turnstile.getResponse(state.widgetId) || "";
-         } catch {
-            // Fall through to the hidden input as a final fallback.
-         }
-      }
-
-      return (
-         config.element
-            ?.querySelector('input[name="cf-turnstile-response"]')
-            ?.value || ""
-      );
-   }
-
    async function submitContactForm(config) {
       const { element: form, type: formType } = config;
       const fields = formDataToObject(form);
-      const turnstileToken = getTurnstileToken(config);
+      const turnstileToken = turnstileState.get(config.type).token;
 
       // Never include the automatic Turnstile field twice in the payload.
       delete fields["cf-turnstile-response"];
-
-      if (!turnstileToken) {
-         throw new Error("Die Sicherheitsprüfung ist noch nicht bereit.");
-      }
 
       const controller = new AbortController();
       const timeoutId = window.setTimeout(() => controller.abort(), 20000);
@@ -304,25 +296,10 @@ import { apiUrl } from "./service-urls.js";
             }),
          });
 
-         let result = {};
-         try {
-            result = await response.json();
-         } catch {
-            // Keep a generic error below if the server returned non-JSON.
-         }
-
-         if (!response.ok) {
-            throw new Error(
-               result.message || `Server returned ${response.status}`
-            );
-         }
-
+         if (!response.ok) throw new Error(response.status === 429 ? "limited" : "failed");
+         const result = await response.json();
+         if (result?.success !== true) throw new Error("failed");
          return result;
-      } catch (error) {
-         if (error?.name === "AbortError") {
-            throw new Error("Der Server hat zu lange gebraucht. Bitte erneut versuchen.");
-         }
-         throw error;
       } finally {
          window.clearTimeout(timeoutId);
       }
@@ -336,114 +313,69 @@ import { apiUrl } from "./service-urls.js";
          widgetId: null,
          token: "",
          ready: false,
-         ignoreNextResetEvent: false,
+         attempt: 0,
+         sending: false,
+         result: "",
+         security: "",
+         resultNode: form.querySelector(".form-result"),
+         securityNode: form.querySelector(".form-check-status"),
+         retry: form.querySelector(".form-retry"),
       };
       turnstileState.set(config.type, state);
-
+      // The second form can be hidden when both widgets are first rendered.
+      // Only restart a check if the wide widget no longer fits.
+      const container = document.getElementById(config.turnstileContainerId);
+      if (container && "ResizeObserver" in window) {
+         new ResizeObserver(() => {
+            if (state.widgetId === null || state.sending || state.size !== "flexible" || !container.clientWidth) return;
+            if (widgetSize(container) === "compact") startCheck(config);
+         }).observe(container);
+      }
       bindLeagueGroupValidation(form);
       bindCountryValidation(form);
-      setSecurityReady(config, false);
+      renderFeedback(config);
 
-      form.addEventListener("reset", () => {
-         if (state.ignoreNextResetEvent) {
-            state.ignoreNextResetEvent = false;
-            return;
-         }
-
-         window.setTimeout(() => resetTurnstile(config), 0);
+      state.retry.addEventListener("click", () => startCheck(config));
+      form.addEventListener("input", () => {
+         if (!state.result) return;
+         state.result = "";
+         state.resultNode.textContent = "";
       });
-
+      document.addEventListener("mirokit:languagechange", () => {
+         validateCountry(form);
+         for (const input of form.querySelectorAll('input[type="checkbox"]')) {
+            if (input.validity.customError && ["activities", "goals"].includes(input.name)) {
+               input.setCustomValidity(text(input.name));
+            }
+         }
+         renderFeedback(config);
+      });
+      form.addEventListener("reset", () => {
+         state.result = "";
+         form.querySelectorAll('input[type="checkbox"]').forEach((input) => input.setCustomValidity(""));
+         queueMicrotask(() => validateCountry(form));
+         if (!state.sending) startCheck(config);
+      });
       form.addEventListener("submit", async (event) => {
          event.preventDefault();
-
+         if (state.sending || !state.ready) return;
          validateCountry(form);
-         if (!form.reportValidity() || !validateLeagueGroups(form)) {
-            return;
-         }
-
-         const turnstileToken = getTurnstileToken(config);
-         if (!turnstileToken) {
-            showContactToast(
-               "Bitte warte kurz, bis die Sicherheitsprüfung abgeschlossen ist."
-            );
-            return;
-         }
-
-         const submitButton = getSubmitButton(form);
-         setSubmitting(submitButton, true);
-
+         if (!form.reportValidity() || !validateLeagueGroups(form)) return;
+         state.result = "";
+         state.sending = true;
+         renderFeedback(config);
          try {
             const result = await submitContactForm(config);
-
-            state.ignoreNextResetEvent = true;
             form.reset();
-
-            showContactToast(
-               config.type === "extra-contact"
-                  ? "Die MIRoKIT-Liga-Anfrage wurde gesendet."
-                  : "Deine Nachricht wurde gesendet."
-            );
-
-            if (IS_LOCAL && result?.mode === "local-preview") {
-               console.info(
-                  "[MIRoKIT] Local test completed. No real email was sent."
-               );
-            }
+            state.result = IS_LOCAL && result.mode === "local-preview"
+               ? "preview" : config.type === "extra-contact" ? "applied" : "sent";
          } catch (error) {
-            console.error("MIRoKIT contact form error:", error);
-            showContactToast(
-               error?.message ||
-                  "Die Nachricht konnte nicht gesendet werden. Bitte versuche es erneut."
-            );
+            state.result = error.name === "AbortError" ? "timeout" : error.message === "limited" ? "limited" : "failed";
          } finally {
-            setSubmitting(submitButton, false);
-            resetTurnstile(config);
+            state.sending = false;
+            startCheck(config);
          }
       });
-   }
-
-   async function initTurnstile() {
-      if (!IS_LOCAL && TURNSTILE_PLACEHOLDERS.has(TURNSTILE_SITE_KEY)) {
-         throw new Error(
-            "Production Turnstile Site Key fehlt. Setze ihn im meta-Tag mirokit-turnstile-sitekey."
-         );
-      }
-
-      const turnstile = await loadTurnstileScript();
-
-      for (const config of FORM_CONFIGS) {
-         const form = config.element;
-         const container = document.getElementById(config.turnstileContainerId);
-         const state = turnstileState.get(config.type);
-
-         if (!form || !container || !state) continue;
-
-         state.widgetId = turnstile.render(container, {
-            sitekey: TURNSTILE_SITE_KEY,
-            action: config.action,
-            theme: "auto",
-            callback: (token) => {
-               state.token = token;
-               setSecurityReady(config, true);
-            },
-            "error-callback": (errorCode) => {
-               state.token = "";
-               setSecurityReady(config, false);
-               console.error("[MIRoKIT Turnstile] Error:", errorCode);
-               showContactToast(
-                  "Die Sicherheitsprüfung konnte nicht geladen werden."
-               );
-            },
-            "expired-callback": () => {
-               state.token = "";
-               setSecurityReady(config, false);
-            },
-            "timeout-callback": () => {
-               state.token = "";
-               setSecurityReady(config, false);
-            },
-         });
-      }
    }
 
    FORM_CONFIGS.forEach(bindForm);
@@ -451,18 +383,11 @@ import { apiUrl } from "./service-urls.js";
    function scheduleTurnstileInitialization() {
       const contactSection = document.getElementById("contact");
       if (!contactSection) return;
-
-      let started = false;
       const start = () => {
-         if (started) return;
-         started = true;
-         initTurnstile().catch((error) => {
-            console.error("[MIRoKIT] Turnstile initialization failed:", error);
-            FORM_CONFIGS.forEach((config) => setSecurityReady(config, false));
-            showContactToast("Die Sicherheitsprüfung konnte nicht initialisiert werden.");
-         });
+         for (const config of FORM_CONFIGS) {
+            if (turnstileState.get(config.type)?.attempt === 0) startCheck(config);
+         }
       };
-
       contactSection.addEventListener("focusin", start, { once: true });
       contactSection.addEventListener("pointerdown", start, { once: true });
 

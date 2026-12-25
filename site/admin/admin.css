@@ -310,7 +310,7 @@ button:disabled {
 
 .rail-languages span {
   padding: 0 5px;
-  color: var(--control-line);
+  color: var(--muted);
 }
 
 .admin-shell {
@@ -357,7 +357,7 @@ button:disabled {
 
 .workspace-path>span:first-child {
   padding: 0 8px;
-  color: var(--control-line);
+  color: var(--muted);
 }
 
 .workspace-intro h2 {

@@ -21,7 +21,7 @@ Dokumentationsstand: **18. Oktober 2026**, anhand des lokalen Arbeitsstands. Imp
 
 ## Aufbau und Funktionen
 
-`site/` ist der Document Root. HTML, CSS und Vanilla JavaScript benötigen keinen Frontend-Build. `worker/` ist das npm-Paket des aktiven Cloudflare-Betriebspfads und enthält den Cloudflare Worker, Wrangler, Vitest und zehn D1-Migrationen. Es gibt kein `package.json` im Repository-Stamm. Das ignorierte `claude-philosophy/` enthält einen separaten React-/Express-Workspace mit eigenen Paketen und historischen Inhaltsplänen; es ist nicht Teil dieses Deployments. Dessen Prüfstand steht im [Audit](docs/repository-audit.md#ignorierter-react-express-prototyp).
+`site/` enthält die editierbaren HTML-, CSS- und JavaScript-Dateien. Wrangler erzeugt daraus beim Start und vor dem Deployment den Document Root `worker/build/site/`. `worker/` ist das npm-Paket des aktiven Cloudflare-Betriebspfads und enthält den Cloudflare Worker, Wrangler, Vitest und zehn D1-Migrationen. Es gibt kein `package.json` im Repository-Stamm. Das ignorierte `claude-philosophy/` enthält einen separaten React-/Express-Workspace mit eigenen Paketen und historischen Inhaltsplänen; es ist nicht Teil dieses Deployments. Dessen Prüfstand steht im [Audit](docs/repository-audit.md#ignorierter-react-express-prototyp).
 
 ```text
 site/
@@ -78,6 +78,8 @@ cp .dev.vars.example .dev.vars
 npm run db:migrate:local
 npm run dev
 ```
+
+Der Build läuft automatisch. `npm run build` erzeugt die Ausgabe separat und kontrolliert die Größenbudgets. Nach Änderungen an den mitgelieferten Originalbildern erzeugt `npm run images` die Varianten in `site/public/assets/optimized/` und die Zuordnung in `site/source/scripts/image-variants.js`. Beide gehören zusammen in die Versionsverwaltung. `npm run test:homepage` prüft die gebaute Startseite in lokal installiertem Firefox mit einem temporären Profil. Details stehen im [Performance-Protokoll](docs/homepage-performance.md).
 
 Website und Redaktion liegen unter `http://localhost:8787/` und `http://localhost:8787/admin/`. Vor der ersten Anmeldung ein Benutzerkonto gemäß [Login-Einrichtung](docs/admin-login.md) anlegen. Danach mit Benutzername und Passwort anmelden.
 

@@ -12,15 +12,16 @@ const number = (value) => new Intl.NumberFormat(currentLang).format(value);
 
 function notice() {
   $("statusRefresh").disabled = loading.has(view);
-  $("statusNotice").textContent = errors[view] ? copy(view === "server" ? "error" : "stats_error") : loading.has(view) ? copy("loading") : "";
+  $("statusNotice").textContent = loading.has(view) ? copy("loading") : errors[view] ? copy(view === "server" ? "error" : "stats_error") : "";
 }
 
 function renderServer() {
   const banner = $("serviceBanner");
   const state = errors.server ? "unknown" : server?.status || "unknown";
   banner.dataset.state = state;
-  $("serviceTitle").textContent = copy(state === "operational" ? "all_operational" : state === "degraded" ? "degraded" : "waiting");
-  $("serviceChecked").textContent = server ? `${copy("checked")}: ${new Date(server.checkedAt).toLocaleString(currentLang)}${errors.server ? ` · ${copy("stale")}` : ""}` : copy(errors.server ? "error" : "loading");
+  const titles = { operational: "all_operational", degraded: "degraded" };
+  $("serviceTitle").textContent = copy(titles[state] || (errors.server ? "unknown" : "waiting"));
+  $("serviceChecked").textContent = server ? `${copy("checked")}: ${new Date(server.checkedAt).toLocaleString(currentLang)}${errors.server ? ` · ${copy("stale")}` : ""}` : "";
   const container = $("serviceComponents");
   container.setAttribute("aria-busy", String(loading.has("server")));
   container.replaceChildren();

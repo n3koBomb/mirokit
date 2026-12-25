@@ -64,14 +64,8 @@
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
       <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
 
-      <!-- PRELOAD -->
-      <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Rubik:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" />
-      <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-      <link rel="preload" as="image" href="./public/assets/brand/miroKit_introLoading_logo.svg" />
-
       <!-- FONT STYLES -->
       <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Montserrat:wght@600;700;800;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet" />
-      <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Rubik:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 
       <!-- FONT AWESOME -->
       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
@@ -80,11 +74,9 @@
       <link rel="icon" type="image/x-icon" href="./public/favicon/favicon.ico" />
       <link rel="icon" type="image/png" sizes="16x16" href="./public/favicon/favicon-16x16.png" />
       <link rel="icon" type="image/png" sizes="32x32" href="./public/favicon/favicon-32x32.png" />
-      <link rel="icon" type="image/png" sizes="192x192" href="./public/favicon/android-chrome-192x192.png" />
-      <link rel="icon" type="image/png" sizes="512x512" href="./public/favicon/android-chrome-512x512.png" />
 
       <!-- Apple -->
-      <link rel="apple-touch-icon" sizes="180x180" href="./public/favicon/apple-touch-icon.png" />
+      <link rel="apple-touch-icon" sizes="180x180" href="/public/assets/optimized/touch.png" />
 
       <!-- Safari -->
       <!-- Web Manifest -->
@@ -97,9 +89,16 @@
       <meta name="theme-color" content="#1e73ff" />
 
       <link rel="stylesheet" href="./source/style/style.css" />
+      <link rel="stylesheet" href="./source/style/landing-sections.css" />
+      <link rel="stylesheet" href="./source/style/projects.css" />
+      <link rel="stylesheet" href="./source/style/landing-media.css" />
+      <link rel="stylesheet" href="./source/style/contact.css" />
+      <link rel="stylesheet" href="./source/style/landing-hero.css" />
+      <link rel="stylesheet" href="./source/style/theme.css" />
       <link rel="stylesheet" href="./source/style/landing-deck.css" />
       <link rel="stylesheet" href="./source/style/news-extra.css" />
       <link rel="stylesheet" href="./source/style/news-shared.css" />
+      <link rel="stylesheet" href="./source/style/landing-panels.css" />
 
       <style>
          /* ==================================================================== */
@@ -130,23 +129,11 @@
       </style>
    </head>
 
-   <body class="intro-loading">
-      <div class="intro-loader" id="introLoader" role="status" aria-live="polite" aria-label="MIRoKIT wird geladen">
-         <div class="intro-loader-backdrop" aria-hidden="true"></div>
-         <div class="intro-loader-stage" aria-hidden="true">
-            <div class="intro-loader-orbit intro-loader-orbit--one"></div>
-            <div class="intro-loader-orbit intro-loader-orbit--two"></div>
-            <div class="intro-loader-logo-wrap">
-               <div class="intro-loader-logo" data-svg-src="./public/assets/brand/miroKit_introLoading_logo.svg" aria-hidden="true"></div>
-               <span class="intro-loader-scanline"></span>
-            </div>
-            <span class="intro-loader-caption" data-key="loader_caption">PLAY · CREATE · CONNECT</span>
-         </div>
-      </div>
+   <body>
       <header class="topbar">
          <a class="brand" href="#hero" data-nav-link>
             <!-- <span class="brand-mark">🌍</span><span data-key="brand">МИРоКИТ</span> -->
-            <img class="logo-placeholder" src="./public/assets/brand/miroKit_logo_full-1.png" alt="МИРоКИТ logo placeholder" fetchpriority="high" decoding="async" loading="eager"/>
+            <img class="logo-placeholder" src="/public/assets/optimized/brand.webp" width="480" height="182" alt="MIRoKIT" decoding="async" loading="eager"/>
          </a>
          <nav aria-label="Hauptnavigation" data-i18n-attrs="aria-label:nav_label">
             <ul class="desktop-nav">
@@ -337,9 +324,7 @@
                   </ul>
                </div>
             </li>
-            <li class="mobile-nav-item is-temporarily-disabled"><a class="mobile-cta" href="#join" data-nav-link data-key="mobile_fastChip"></a></li>
          </ul>
-         <p class="mobile-note" data-key="mobile_note"></p>
       </aside>
       <main class="site-main scroller" id="site-main" aria-label="Vertically scrolling sections">
          <section id="hero" class="panel home-panel">
@@ -355,18 +340,16 @@
                      <div class="hero-kicker">
                         <span class="hero-signal" aria-hidden="true"><i></i><i></i><i></i></span>
                         <span data-key="hero_badge">Международная Лига для детей и молодёжи</span>
-                        <span class="hero-kicker-index">01 / 04</span>
                      </div>
 
                      <div class="hero-title-wrap">
-                        <span class="hero-overline" data-key="hero_overline">MIRoKIT / 2026</span>
                         <h1 class="hero-title" data-key="hero_h1"><span class="c-bl">Игра.</span> <span class="c-rd">Творчество.</span><br />Диалог. Общение!</h1>
                      </div>
 
                      <p class="hero-sub" data-key="hero_sub">МИРоКИТ — культурно-игровой триатлон для детей и молодёжи. Пространство детской дипломатии, творчества и взаимопонимания.</p>
 
                      <div class="hero-actions">
-                        <a class="btn-primary hero-action-primary" href="#contact" data-nav-link data-link-key="main-contact"><span data-key="cta1">Присоединяйся!</span><i class="fa-solid fa-arrow-up-right-from-square hero-arrow" aria-hidden="true"></i></a>
+                        <a class="btn-primary hero-action-primary" href="#contact" data-nav-link data-link-key="main-contact"><span data-key="cta1">Присоединяйся!</span><i class="fa-solid fa-arrow-down hero-arrow" aria-hidden="true"></i></a>
                         <a class="btn-secondary hero-action-secondary" href="#aboutUs" data-nav-link><span data-key="cta2">Узнать больше</span><i class="fa-solid fa-arrow-down hero-arrow" aria-hidden="true"></i></a>
                      </div>
 
@@ -374,21 +357,22 @@
                         <span class="hero-tag"><span data-key="tag1">Международный</span></span>
                         <span class="hero-tag"><span data-key="tag3">Командный</span></span>
                         <span class="hero-tag"><span data-key="tag4">Триатлон</span></span>
-                        <span class="hero-tag"><span data-key="tag5"></span><strong>7–25</strong><span data-key="tag2">лет</span></span>
+                        <span class="hero-tag hero-age"><span data-key="tag5"></span><strong>7–25</strong><span data-key="tag2">лет</span></span>
                      </div>
                   </div>
 
-                  <div class="hero-visual" aria-label="Визуальная карта МИРоКИТ">
-                     <div class="hero-visual-label"><span data-key="hero_live">LIVE / WORLDWIDE</span><i class="fa-solid fa-arrow-up-right-from-square hero-arrow" aria-hidden="true"></i></div>
+                  <div class="hero-visual">
                      <div class="hero-image-frame">
                         <!-- Above the fold: do not lazy-load the main hero artwork. -->
-                        <img src="./public/assets/backgrounds/content-bg-home-right-4.png" alt="Участники международного проекта МИРоКИТ" loading="eager" fetchpriority="high" decoding="async" />
+                        <picture>
+                           <source type="image/avif" srcset="/public/assets/optimized/hero-480.avif 480w, /public/assets/optimized/hero-768.avif 768w, /public/assets/optimized/hero-1200.avif 1200w" sizes="(max-width: 720px) min(138vw, 700px), (max-width: 980px) 640px, min(60vw, 900px)" />
+                           <img src="/public/assets/optimized/hero-768.webp" srcset="/public/assets/optimized/hero-480.webp 480w, /public/assets/optimized/hero-768.webp 768w, /public/assets/optimized/hero-1200.webp 1200w" sizes="(max-width: 720px) min(138vw, 700px), (max-width: 980px) 640px, min(60vw, 900px)" width="1672" height="941" alt="Участники международного проекта МИРоКИТ" data-i18n-attrs="alt:hero_photo" loading="eager" fetchpriority="high" decoding="async" />
+                        </picture>
                      </div>
                      <div class="hero-float-card">
                         <span class="hero-float-card-icon"><i class="fa-solid fa-globe" aria-hidden="true"></i></span>
                         <span><small data-key="hero_card_sub">Культурно-игровой триатлон</small><strong data-key="hero_card_tag">PLAY / CREATE / CONNECT</strong></span>
                      </div>
-                     <div class="hero-coordinates" aria-hidden="true">51° 13' N<br />6° 46' E</div>
                   </div>
                </div>
 
@@ -422,14 +406,14 @@
 
                   <div class="partner-showcase">
                      <div class="partner-group" aria-label="Краткая подборка партнёров" data-i18n-attrs="aria-label:partner_group">
-                        <a class="partner-block" href="#partners" data-nav-link aria-label="Initiative erLeben"><img src="./public/assets/images/partners/initiative-erleben.png" alt="Initiative erLeben" loading="lazy" decoding="async" /></a>
-                        <a class="partner-block" href="#partners" data-nav-link aria-label="Vdochnovenije"><img src="./public/assets/images/partners/vdochnovenije.png" alt="Vdochnovenije" loading="lazy" decoding="async" /></a>
-                        <a class="partner-block" href="#partners" data-nav-link aria-label="Iskra PNDJ"><img src="./public/assets/images/partners/iskra-pndj.png" alt="Iskra PNDJ" loading="lazy" decoding="async" /></a>
-                        <a class="partner-block" href="#partners" data-nav-link aria-label="НКО без границ"><img src="./public/assets/images/partners/nko-no-border.png" alt="НКО без границ" loading="lazy" decoding="async" /></a>
-                        <a class="partner-block" href="#partners" data-nav-link aria-label="Bricks Charity"><img src="./public/assets/images/partners/bricks.png" alt="Bricks Charity" loading="lazy" decoding="async" /></a>
-                        <a class="partner-block" href="#partners" data-nav-link aria-label="Integral e.V."><img src="./public/assets/images/partners/integral-eV.png" alt="Integral e.V." loading="lazy" decoding="async" /></a>
-                        <a class="partner-block" href="#partners" data-nav-link aria-label="Социальная площадка Клумба"><img src="./public/assets/images/partners/klumba.png" alt="Социальная площадка Клумба" loading="lazy" decoding="async" /></a>
-                        <a class="partner-block" href="#partners" data-nav-link aria-label="Wushu Sportclub Senden e.V."><img src="./public/assets/images/partners/wushu_sportclub-senden.png" alt="Wushu Sportclub Senden e.V." loading="lazy" decoding="async" /></a>
+                        <a class="partner-block" href="#partners" data-nav-link aria-label="Initiative erLeben"><img data-src="/public/assets/images/partners/initiative-erleben.png" alt="Initiative erLeben" loading="lazy" decoding="async" /></a>
+                        <a class="partner-block" href="#partners" data-nav-link aria-label="Vdochnovenije"><img data-src="/public/assets/images/partners/vdochnovenije.png" alt="Vdochnovenije" loading="lazy" decoding="async" /></a>
+                        <a class="partner-block" href="#partners" data-nav-link aria-label="Iskra PNDJ"><img data-src="/public/assets/images/partners/iskra-pndj.png" alt="Iskra PNDJ" loading="lazy" decoding="async" /></a>
+                        <a class="partner-block" href="#partners" data-nav-link aria-label="НКО без границ"><img data-src="/public/assets/images/partners/nko-no-border.png" alt="НКО без границ" loading="lazy" decoding="async" /></a>
+                        <a class="partner-block" href="#partners" data-nav-link aria-label="Bricks Charity"><img data-src="/public/assets/images/partners/bricks.png" alt="Bricks Charity" loading="lazy" decoding="async" /></a>
+                        <a class="partner-block" href="#partners" data-nav-link aria-label="Integral e.V."><img data-src="/public/assets/images/partners/integral-eV.png" alt="Integral e.V." loading="lazy" decoding="async" /></a>
+                        <a class="partner-block" href="#partners" data-nav-link aria-label="Социальная площадка Клумба"><img data-src="/public/assets/images/partners/klumba.png" alt="Социальная площадка Клумба" loading="lazy" decoding="async" /></a>
+                        <a class="partner-block" href="#partners" data-nav-link aria-label="Wushu Sportclub Senden e.V."><img data-src="/public/assets/images/partners/wushu_sportclub-senden.png" alt="Wushu Sportclub Senden e.V." loading="lazy" decoding="async" /></a>
                      </div>
                   </div>
                </article>
@@ -933,19 +917,19 @@
                            <h3 data-key="partner_public">Общественные организации</h3>
                            <div class="partner-logo-wall">
                               <figure class="partner-logo-tile">
-                                 <img loading="lazy" data-src="public/assets/images/partners/initiative-erleben.png" alt="Initiative erLeben" />
+                                 <img loading="lazy" data-src="/public/assets/images/partners/initiative-erleben.png" alt="Initiative erLeben" />
                                  <figcaption data-key="partner_initiative">Initiative erLeben</figcaption>
                               </figure>
                               <figure class="partner-logo-tile">
-                                 <img loading="lazy" data-src="public/assets/images/partners/vdochnovenije.png" alt="Vdochnovenije" />
+                                 <img loading="lazy" data-src="/public/assets/images/partners/vdochnovenije.png" alt="Vdochnovenije" />
                                  <figcaption data-key="partner_vdochnovenije">Center for the Realization of Creative Initiatives 'Inspiration'</figcaption>
                               </figure>
                               <figure class="partner-logo-tile partner-logo-tile--wide">
-                                 <img loading="lazy" data-src="public/assets/images/partners/integral-eV.png" alt="Integral e.V." />
+                                 <img loading="lazy" data-src="/public/assets/images/partners/integral-eV.png" alt="Integral e.V." />
                                  <figcaption data-key="partner_integral">Integral e.V.</figcaption>
                               </figure>
                               <!-- <figure class="partner-logo-tile partner-logo-tile--wide">
-                              <img loading="lazy" data-src="public/assets/images/partners/bv-nemo-512.png" alt="BV NeMO" />
+                              <img loading="lazy" data-src="/public/assets/images/partners/bv-nemo-512.png" alt="BV NeMO" />
                               <figcaption>BV NeMO</figcaption>
                            </figure> -->
                            </div>
@@ -954,20 +938,20 @@
                            <h3 data-key="partner_social">Социальные и благотворительные инициативы</h3>
                            <div class="partner-logo-wall">
                               <figure class="partner-logo-tile partner-logo-tile--wide">
-                                 <img loading="lazy" data-src="public/assets/images/partners/bricks.png" alt="Bricks Charity" />
+                                 <img loading="lazy" data-src="/public/assets/images/partners/bricks.png" alt="Bricks Charity" />
                                  <figcaption data-key="partner_bricks">Bricks Charity</figcaption>
                               </figure>
                               <figure class="partner-logo-tile partner-logo-tile--wide">
-                                 <img loading="lazy" data-src="public/assets/images/partners/klumba.png" alt="Social Marketplace Klumba" />
+                                 <img loading="lazy" data-src="/public/assets/images/partners/klumba.png" alt="Social Marketplace Klumba" />
                                  <figcaption data-key="partner_klumba">Klumba</figcaption>
                               </figure>
                               <figure class="partner-logo-tile partner-logo-tile--wide">
-                                 <img loading="lazy" data-src="public/assets/images/partners/nko-no-border.png" alt="NKO no Border" />
+                                 <img loading="lazy" data-src="/public/assets/images/partners/nko-no-border.png" alt="NKO no Border" />
                                  <figcaption data-key="partner_nko">NKO no Border</figcaption>
                               </figure>
                               <!-- <figure class="partner-logo-tile">
                               <img loading="lazy"
-                                 src="public/assets/images/partners/deutsche-stiftung-engagement-ehrenamt-512.png"
+                                 data-src="/public/assets/images/partners/deutsche-stiftung-engagement-ehrenamt-512.png"
                                  alt="Deutsche Stiftung Engagement und Ehrenamt" />
                               <figcaption>Deutsche Stiftung Engagement und Ehrenamt</figcaption>
                            </figure> -->
@@ -977,20 +961,20 @@
                            <h3 data-key="partner_education">Образование, культура и городские сети</h3>
                            <div class="partner-logo-wall">
                               <figure class="partner-logo-tile partner-logo-tile--wide">
-                                 <img loading="lazy" data-src="public/assets/images/partners/iskra-pndj.png" alt="Iskra PNDJ" />
+                                 <img loading="lazy" data-src="/public/assets/images/partners/iskra-pndj.png" alt="Iskra PNDJ" />
                                  <figcaption data-key="partner_iskra">Iskra PNDJ</figcaption>
                               </figure>
                               <!-- <figure class="partner-logo-tile">
-                                 <img loading="lazy" data-src="public/assets/images/partners/kommunales-integrationszentrum-duesseldorf-512.png" alt="Kommunales Integrationszentrum Düsseldorf" />
+                                 <img loading="lazy" data-src="/public/assets/images/partners/kommunales-integrationszentrum-duesseldorf-512.png" alt="Kommunales Integrationszentrum Düsseldorf" />
                                  <figcaption>Kommunales Integrationszentrum Düsseldorf</figcaption>
                               </figure> -->
                               <!-- <figure class="partner-logo-tile">
-                              <img loading="lazy" data-src="public/assets/images/partners/eltern-netzwerk-nrw-512.png"
+                              <img loading="lazy" data-src="/public/assets/images/partners/eltern-netzwerk-nrw-512.png"
                                  alt="Elternnetzwerk NRW" />
                               <figcaption>Elternnetzwerk NRW</figcaption>
                            </figure>
                            <figure class="partner-logo-tile">
-                              <img loading="lazy" data-src="public/assets/images/partners/via-verein-512.png"
+                              <img loading="lazy" data-src="/public/assets/images/partners/via-verein-512.png"
                                  alt="VIA Verein" />
                               <figcaption>VIA Verein</figcaption>
                            </figure> -->
@@ -1316,7 +1300,7 @@
 
                   <div class="project-grid project-grid--current" id="projectsCurrentGrid" data-projects-fallback="true">
                      <article class="project-card project-card--wide fu d1">
-                        <a class="project-shot project-shot--photo" href="#news" data-nav-link aria-label="Открыть международный конкурс рисунков">
+                        <a class="project-shot project-shot--photo" href="/news/" data-news-index aria-label="Открыть международный конкурс рисунков">
                            <img loading="lazy" data-src="public/assets/images/news/online-course_painting_01-08-26.png" alt="Анонс онлайн курса по рисованию" />
                            <span class="project-status is-live" data-key="project_live" data-i18n-mode="text"><i class="fa-solid fa-circle" aria-hidden="true"></i> Live</span>
                         </a>
@@ -1325,7 +1309,7 @@
                            <h3 data-key="project_card_1_title">Международная мастерская рисунка</h3>
                            <p data-key="project_card_1_desc">Онлайн-курс и конкурс для детей, где личная история превращается в визуальный рассказ о культуре, семье, городе и дружбе.</p>
                            <div class="project-meta"><span data-key="online_tag">Онлайн</span><span data-key="work_gallery">Галерея работ</span><span data-key="mentors">Наставники</span></div>
-                           <div class="project-actions"><a class="mini-btn mini-primary" href="#news" data-nav-link data-key="details">Подробнее</a><a class="mini-btn mini-ghost" href="/page/gallery/?view=photos" data-key="works">Работы</a></div>
+                           <div class="project-actions"><a class="mini-btn mini-primary" href="/news/" data-news-index data-key="details">Подробнее</a><a class="mini-btn mini-ghost" href="/page/gallery/?view=photos" data-key="works">Работы</a></div>
                         </div>
                      </article>
                      <article class="project-card fu d2">
@@ -1420,7 +1404,7 @@
 
                   <div class="projects-archive-grid" id="projectsPastGrid" data-projects-fallback="true">
                      <article class="project-card project-card--archive fu d1">
-                        <a class="project-shot project-shot--photo" href="#news" data-nav-link aria-label="Открыть архив турнира в Дюссельдорфе">
+                        <a class="project-shot project-shot--photo" href="/news/" data-news-index aria-label="Открыть архив турнира в Дюссельдорфе">
                            <img loading="lazy" data-src="public/assets/images/news/turnir_dus_10-07-26.png" alt="Архив турнира MIRoKIT в Дюссельдорфе" />
                            <span class="project-status is-done" data-key="project_done" data-i18n-mode="text"><i class="fa-solid fa-check" aria-hidden="true"></i> Done</span>
                         </a>
@@ -1429,7 +1413,7 @@
                            <h3 data-key="archive_card_1_title">Локальный турнир дружбы</h3>
                            <p data-key="archive_card_1_desc">Командная встреча с игровыми станциями, культурными вопросами, творческими заданиями и финальным награждением.</p>
                            <div class="project-meta"><span data-key="event">Событие</span><span data-key="photos_count">Фото</span><span data-key="report">Отчёт</span></div>
-                           <div class="project-actions"><a class="mini-btn mini-primary" href="#news" data-nav-link data-key="results">Итоги</a><a class="mini-btn mini-ghost" href="/page/gallery/?view=photos" data-key="photos_count">Фото</a></div>
+                           <div class="project-actions"><a class="mini-btn mini-primary" href="/news/" data-news-index data-key="results">Итоги</a><a class="mini-btn mini-ghost" href="/page/gallery/?view=photos" data-key="photos_count">Фото</a></div>
                         </div>
                      </article>
                      <article class="project-card project-card--archive fu d2">
@@ -1633,6 +1617,7 @@
 
             </div>
          </section>
+         <template id="contactFallback"><a href="mailto:info@mirokit.com">info@mirokit.com</a></template>
          <section id="contact" class="panel compact-panel">
             <div class="panel-inner contact-layout">
                <div class="contact-view" data-contact-view="main-contact">
@@ -1652,7 +1637,7 @@
                         <ul class="contact-list">
                            <li class="contact-item">
                               <span class="contact-icon"><i class="fa-solid fa-envelope"></i></span>
-                              <a class="contact-text" href="mailto:info@mirokit.com">
+                              <a class="contact-text" href="mailto:mirokit2025@gmail.com">
                                  <strong>E-mail</strong>
                                  <span>mirokit2025@gmail.com</span>
                               </a>
@@ -1756,7 +1741,10 @@
                               </label>
                            </div>
 
-                           <div class="mirokit-turnstile" id="contactTurnstile" aria-label="Cloudflare Sicherheitsprüfung"></div>
+                           <div class="mirokit-turnstile" id="contactTurnstile"></div>
+                           <p class="form-feedback form-result" role="status"></p>
+                           <p class="form-feedback form-check-status" role="status"></p>
+                           <button type="button" class="btn-secondary form-retry" hidden></button>
                            <div class="contact-honeypot" aria-hidden="true">
                               <label>Info
                                  <input type="text" name="website_check" tabindex="-1" autocomplete="off"/>
@@ -1770,7 +1758,7 @@
                               </div>
                               <div class="form-actions">
                                  <button type="reset" class="btn-secondary btn-reset" data-key="clear_form" data-i18n-mode="text"><i class="fa-solid fa-rotate-left"></i> Очистить форму</button>
-                                 <button type="submit" class="btn-primary btn-send" data-key="send_message" data-i18n-mode="text"><i class="fa-solid fa-paper-plane"></i> Отправить сообщение</button>
+                                 <button type="submit" class="btn-primary btn-send" disabled><i class="fa-solid fa-paper-plane"></i> <span data-submit-label data-key="send_message">Отправить сообщение</span></button>
                               </div>
                            </div>
                         </form>
@@ -1918,7 +1906,10 @@
                         </div>
                      </fieldset>
 
-                     <div class="mirokit-turnstile" id="leagueTurnstile" aria-label="Cloudflare Sicherheitsprüfung"></div>
+                     <div class="mirokit-turnstile" id="leagueTurnstile"></div>
+                     <p class="form-feedback form-result" role="status"></p>
+                     <p class="form-feedback form-check-status" role="status"></p>
+                     <button type="button" class="btn-secondary form-retry" hidden></button>
                      <div class="contact-honeypot" aria-hidden="true">
                         <label>Info
                            <input type="text" name="website_check" tabindex="-1" autocomplete="off"/>
@@ -1929,10 +1920,24 @@
                         <p class="form-note"><span class="req">*</span> <span data-key="required_note">Поля, обязательные для заполнения.</span></p>
                         <div class="form-actions">
                            <button type="reset" class="btn-secondary btn-reset" data-key="clear_form" data-i18n-mode="text"><i class="fa-solid fa-rotate-left"></i> Очистить форму</button>
-                           <button type="submit" class="btn-primary btn-send" data-key="submit_application" data-i18n-mode="text"><i class="fa-solid fa-paper-plane"></i> Подать заявку</button>
+                           <button type="submit" class="btn-primary btn-send" disabled><i class="fa-solid fa-paper-plane"></i> <span data-submit-label data-key="submit_application">Подать заявку</span></button>
                         </div>
                      </div>
                   </form>
+                  <div class="contact-quicklinks fu d4">
+                     <a class="quicklink-card" href="#contact" data-nav-link data-link-key="main-contact">
+                        <span class="quicklink-icon"><i class="fa-solid fa-user-plus"></i></span>
+                        <span class="quicklink-text"><strong data-key="quick_contact">Связь</strong><small data-key="quick_contact_desc">Связаться с нами</small></span>
+                     </a>
+                     <a class="quicklink-card" href="#projects" data-nav-link data-projects-link data-link-key="current_projects">
+                        <span class="quicklink-icon"><i class="fa-solid fa-trophy"></i></span>
+                        <span class="quicklink-text"><strong data-key="quick_tournaments">Турниры</strong><small data-key="quick_tournaments_desc"></small></span>
+                     </a>
+                     <a class="quicklink-card" href="#onlineProjects" data-nav-link>
+                        <span class="quicklink-icon"><i class="fa-solid fa-star"></i></span>
+                        <span class="quicklink-text"><strong data-key="quick_online">Онлайн-конкурсы</strong><small data-key="quick_online_desc"></small></span>
+                     </a>
+                  </div>
                </div>
             </div>
          </section>
@@ -2006,8 +2011,8 @@
          </div>
       </div>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <script src="/source/scripts/navigation.js"></script>
       <script src="source/scripts/language.js"></script>
       <script type="module" src="source/scripts/main.js"></script>
-      <script type="module" src="source/scripts/contact-mail.js"></script>
    </body>
 </html>

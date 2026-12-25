@@ -232,6 +232,9 @@ function renderPhotos() {
  const countKey = activeMedia === "photos" ? "op_library_images" : visibleItems.length === 1 ? `op_media_${activeMedia}_one` : `op_media_${activeMedia}`;
  byId("onlineProjectPhotoCount").textContent = loadState === "loading" ? t("op_library_loading") : loadState === "error" ? t("op_library_unavailable") : `${visibleItems.length} ${t(countKey)}`;
  grid.setAttribute("aria-busy", String(loadState === "loading"));
+ // Keep recovery next to the selected media type, above the long topic list.
+ if (loadState === "error") filters.before(empty);
+ else grid.after(empty);
  empty.hidden = loadState === "loading" || (loadState === "ready" && visibleItems.length > 0);
  byId("onlineProjectEmptyText").textContent = t(loadState === "error" ? "op_library_error" : "op_library_empty");
  byId("onlineProjectRetry").hidden = loadState !== "error";
@@ -398,7 +401,7 @@ async function loadPhotos() {
  for (const kind of Object.keys(mediaStates)) mediaStates[kind] = "loading";
  renderPhotos();
  const photos = async () => { try {
-  const response = await fetch(apiUrl("/v1/gallery?collection=online-projects"), { headers: { Accept: "application/json" }, cache: "no-store" });
+  const response = await fetch(apiUrl("/v1/gallery?collection=online-projects"), { headers: { Accept: "application/json" }, cache: "no-store", signal: AbortSignal.timeout(15000) });
   if (!response.ok) throw new Error(`Gallery returned ${response.status}`);
   const payload = await response.json();
   if (payload.success === false || !Array.isArray(payload.gallery)) throw new Error("Invalid gallery response");
@@ -413,7 +416,7 @@ async function loadPhotos() {
  if (activeMedia === "photos") renderPhotos();
  };
  const resources = async () => { try {
-  const response = await fetch(apiUrl("/v1/online-projects/media"), { headers: { Accept: "application/json" }, cache: "no-store" });
+  const response = await fetch(apiUrl("/v1/online-projects/media"), { headers: { Accept: "application/json" }, cache: "no-store", signal: AbortSignal.timeout(15000) });
   if (!response.ok) throw new Error("Media unavailable");
   const payload = await response.json();
   if (payload.success === false || !Array.isArray(payload.media)) throw new Error("Invalid media response");

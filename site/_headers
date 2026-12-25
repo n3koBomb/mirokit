@@ -52,3 +52,7 @@
 # Do not let an eventual workers.dev preview become an indexed duplicate.
 https://:version.:subdomain.workers.dev/*
   X-Robots-Tag: noindex, nofollow
+
+/dist/*
+  Cache-Control: public, max-age=31536000, immutable
+  X-Robots-Tag: noindex, nofollow

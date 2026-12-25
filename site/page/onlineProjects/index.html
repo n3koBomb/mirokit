@@ -13,6 +13,7 @@
       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
       <link rel="icon" type="image/x-icon" href="/public/favicon/favicon.ico" />
       <link rel="stylesheet" href="/source/style/style.css" />
+      <link rel="stylesheet" href="/source/style/theme.css" />
       <link rel="stylesheet" href="online-projects.css" />
       <link rel="stylesheet" href="/source/style/subpage.css" />
    </head>
@@ -51,7 +52,7 @@
             </div>
             <div class="online-project-photo-grid" id="onlineProjectPhotoGrid" aria-busy="true"></div>
             <div class="online-project-page-empty" id="onlineProjectEmpty" hidden>
-               <i class="fa-regular fa-images" aria-hidden="true"></i><p id="onlineProjectEmptyText"></p>
+               <i class="fa-regular fa-images" aria-hidden="true"></i><p id="onlineProjectEmptyText" role="status"></p>
                <button type="button" id="onlineProjectRetry" data-key="op_library_retry" hidden>Попробовать снова</button>
             </div>
             <noscript><p>Для просмотра галереи включите JavaScript. / Enable JavaScript to view the gallery. / Bitte JavaScript für die Galerie aktivieren.</p></noscript>
@@ -78,6 +79,7 @@
             </div>
          </div>
       </dialog>
+      <script src="/source/scripts/navigation.js"></script>
       <script src="/source/scripts/language.js"></script>
       <script type="module" src="online-projects.js"></script>
    </body>

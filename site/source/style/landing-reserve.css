@@ -1,0 +1,369 @@
+/* ============================================================================
+   19. LEGACY / RESERVE-SECTIONS
+   ============================================================================
+   #ourValues, #locations, #benefits und #join sind im aktuellen index.html
+   nicht als Top-Level-Sections vorhanden. Die Regeln bleiben erhalten, sind
+   aber bewusst aus dem aktiven DOM-Fluss herausgezogen.
+   ============================================================================
+*/
+/* ============================================================================
+   19.1 #ourValues
+   ============================================================================
+   Reserve für frühere Werte-Karten.
+   ============================================================================
+*/
+#ourValues {
+	background: #fff;
+}
+
+#ourValues .grid-3 {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 22px;
+}
+
+@media (min-width: 600px) {
+	#ourValues .grid-3 {
+		grid-template-columns: repeat(2, 1fr);
+	}
+
+	#ourValues .grid-3>*:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+		max-width: 460px;
+		margin: 0 auto;
+	}
+}
+
+@media (min-width: 900px) {
+	#ourValues .grid-3 {
+		grid-template-columns: repeat(3, 1fr);
+		gap: 28px;
+	}
+
+	#ourValues .grid-3>*:last-child:nth-child(odd) {
+		grid-column: auto;
+		max-width: none;
+		margin: 0;
+	}
+}
+
+#ourValues .value-card {
+	background: linear-gradient(145deg, #f2f7ff, #e8f0ff);
+	border-radius: 26px;
+	padding: clamp(28px, 5vw, 40px) clamp(22px, 4vw, 32px);
+	text-align: center;
+	border: 2px solid rgba(21, 101, 255, 0.07);
+	transition:
+		transform 0.3s,
+		box-shadow 0.3s;
+}
+
+#ourValues .value-card:hover {
+	transform: translateY(-8px);
+	box-shadow: 0 22px 46px rgba(21, 101, 255, 0.14);
+}
+
+#ourValues .big-icon {
+	font-size: 50px;
+	display: block;
+	margin-bottom: 18px;
+}
+
+#ourValues .card-heading {
+	font-family: "Montserrat", sans-serif;
+	font-weight: 900;
+	font-size: 21px;
+	color: var(--bld);
+
+	margin-bottom: 12px;
+}
+
+#ourValues .copy {
+	font-size: 15px;
+	color: #555;
+	line-height: 1.65;
+}
+
+/* ============================================================================
+   19.2 #locations
+   ============================================================================
+   Reserve für frühere Standortkarten.
+   ============================================================================
+*/
+#ourValues,
+#locations {
+	background: #fff;
+}
+
+#locations .location-grid {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 18px;
+}
+
+@media (min-width: 600px) {
+	#locations .location-grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+@media (min-width: 1024px) {
+	#locations .location-grid {
+		grid-template-columns: repeat(4, 1fr);
+		gap: 22px;
+	}
+}
+
+#locations .location-card {
+	border-radius: 22px;
+	overflow: hidden;
+	background: #fff;
+	box-shadow: 0 4px 16px rgba(21, 101, 255, 0.06);
+	transition:
+		transform 0.3s,
+		box-shadow 0.3s;
+}
+
+#locations .location-card:hover {
+	transform: translateY(-8px);
+	box-shadow: 0 22px 46px rgba(21, 101, 255, 0.14);
+}
+
+#locations .location-top {
+	height: 130px;
+	display: grid;
+	place-items: center;
+	font-size: 56px;
+}
+
+#locations .location-body {
+	padding: 16px 18px;
+	border: 2px solid rgba(0, 0, 0, 0.04);
+	border-top: 0;
+	border-radius: 0 0 22px 22px;
+}
+
+#locations .location-title {
+	font-family: "Montserrat", sans-serif;
+	font-weight: 900;
+	font-size: 14px;
+
+	margin-bottom: 4px;
+}
+
+#locations .location-copy {
+	font-size: 12px;
+	color: #777;
+	line-height: 1.5;
+}
+
+#locations .lc1 .location-top {
+	background: linear-gradient(135deg, #dbeafe, #93c5fd);
+}
+
+#locations .lc2 .location-top {
+	background: linear-gradient(135deg, #f3e8ff, #c4b5fd);
+}
+
+#locations .lc3 .location-top {
+	background: linear-gradient(135deg, #dcfce7, #86efac);
+}
+
+#locations .lc4 .location-top {
+	background: linear-gradient(135deg, #fef9c3, #fde047);
+}
+
+/* ============================================================================
+   19.3 #benefits
+   ============================================================================
+   Reserve für frühere Benefit-Karten.
+   ============================================================================
+*/
+#benefits {
+	background: linear-gradient(150deg, #f0f6ff, #e8f0ff);
+}
+
+#benefits .section-head {
+	text-align: center;
+	margin-bottom: 32px;
+}
+
+#benefits .benefit-title {
+	font-family: "Montserrat", sans-serif;
+	font-weight: 900;
+	font-size: clamp(24px, 4.5vw, 32px);
+}
+
+#benefits .benefit-sub {
+	font-family: "Caveat", cursive;
+	font-size: clamp(22px, 4vw, 30px);
+	color: var(--bld);
+	font-weight: 700;
+}
+
+#benefits .benefit-grid {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 16px;
+}
+
+@media (min-width: 640px) {
+	#benefits .benefit-grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+@media (min-width: 1000px) {
+	#benefits .benefit-grid {
+		grid-template-columns: repeat(3, 1fr);
+		gap: 20px;
+	}
+}
+
+#benefits .benefit-card {
+	background: #fff;
+	border-radius: 20px;
+	padding: 22px;
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	box-shadow: 0 4px 16px rgba(21, 101, 255, 0.06);
+	transition:
+		transform 0.3s,
+		box-shadow 0.3s;
+}
+
+#benefits .benefit-card:hover {
+	transform: translateY(-8px);
+	box-shadow: 0 22px 46px rgba(21, 101, 255, 0.14);
+}
+
+#benefits .benefit-icon {
+	font-size: 32px;
+	flex: 0 0 auto;
+}
+
+#benefits .benefit-name {
+	font-family: "Montserrat", sans-serif;
+	font-weight: 900;
+	font-size: 13px;
+
+	margin-bottom: 4px;
+}
+
+#benefits .benefit-desc {
+	font-size: 13px;
+	color: #666;
+	line-height: 1.5;
+}
+
+/* ============================================================================
+   19.4 #join
+   ============================================================================
+   Reserve für eine eigenständige Beitritts-/Social-Section.
+   ============================================================================
+*/
+#join {
+	background: var(--dk);
+	color: #fff;
+	text-align: center;
+	overflow: hidden;
+}
+
+#join .join-layout {
+	max-width: 740px;
+	margin: auto;
+}
+
+#join .section-head {
+	margin-bottom: 30px;
+}
+
+#join .join-hand {
+	font-family: "Caveat", cursive;
+	font-size: clamp(32px, 6vw, 48px);
+	color: var(--yl);
+	font-weight: 700;
+	margin-bottom: 6px;
+}
+
+#join .join-title {
+	font-family: "Montserrat", sans-serif;
+	font-weight: 900;
+	font-size: clamp(28px, 6vw, 52px);
+
+	line-height: 1.1;
+	margin-bottom: 16px;
+}
+
+#join .join-title span {
+	color: var(--bll);
+}
+
+#join .join-copy {
+	font-size: clamp(14px, 2.2vw, 17px);
+	color: rgba(255, 255, 255, 0.74);
+	margin: 0 auto;
+	line-height: 1.65;
+}
+
+#join .social-row {
+	display: flex;
+	justify-content: center;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin-top: 30px;
+}
+
+#join .social {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 11px 18px;
+	border-radius: 50px;
+	font-weight: 900;
+	font-size: 0.95rem;
+	text-decoration: none;
+	border: 2px solid rgba(255, 255, 255, 0.14);
+	background: rgba(255, 255, 255, 0.07);
+	color: #fff;
+	transition:
+		transform 0.2s,
+		background 0.2s;
+}
+
+#join .social:hover {
+	transform: translateY(-3px);
+	background: rgba(255, 255, 255, 0.16);
+}
+
+/* The join invitation keeps its contrast as a contained feature surface,
+   without creating another full-width background break in the document. */
+#join {
+	color: var(--bld);
+}
+
+#join .join-layout {
+	max-width: 900px;
+	padding: clamp(28px, 5vw, 58px);
+	border: 1px solid rgba(21, 101, 255, 0.14);
+	border-radius: 32px;
+	background:
+		radial-gradient(circle at 86% 14%, rgba(255, 194, 26, 0.2), transparent 13rem),
+		linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(232, 242, 255, 0.9));
+	box-shadow: 0 24px 58px rgba(13, 27, 75, 0.14);
+}
+
+#join .join-copy {
+	color: var(--muted);
+}
+
+#join .social {
+	border-color: rgba(21, 101, 255, 0.16);
+	background: rgba(255, 255, 255, 0.82);
+	color: var(--bld);
+}
+
+#join .social:hover {
+	background: #fff;
+}

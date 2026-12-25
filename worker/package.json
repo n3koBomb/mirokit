@@ -12,12 +12,23 @@
     "db:migrate:local": "wrangler d1 migrations apply mirokit-database-local --local --config wrangler.local.jsonc",
     "db:migrate:remote": "wrangler d1 migrations apply mirokit-database --remote",
     "seed:news": "node scripts/seed-news.mjs",
-    "audit": "npm audit --audit-level=low"
+    "audit": "npm audit --audit-level=low",
+    "images": "node scripts/images.mjs",
+    "build": "node scripts/build-site.mjs",
+    "test:homepage": "npm run build && node scripts/check-home.mjs"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.11.1",
+    "@fontsource-variable/caveat": "6.0.0",
+    "@fontsource-variable/montserrat": "6.0.0",
+    "@fontsource-variable/rubik": "6.0.0",
+    "@fortawesome/fontawesome-free": "6.5.2",
     "@vitest/ui": "5.1.2",
+    "esbuild": "0.28.2",
+    "lightningcss": "1.33.0",
     "parse5": "8.1.1",
+    "sharp": "0.35.6",
+    "subset-font": "2.10.0",
     "vitest": "5.1.2",
     "wrangler": "4.172.1"
   }

@@ -4,8 +4,9 @@
    "main": "src/index.js",
    "compatibility_date": "2026-08-29",
    "workers_dev": false,
+   "build": { "command": "npm run build", "watch_dir": ["../site", "scripts/build-site.mjs"] },
    "assets": {
-      "directory": "../site",
+      "directory": "./build/site",
       "not_found_handling": "404-page",
       "binding": "ASSETS",
       "run_worker_first": true

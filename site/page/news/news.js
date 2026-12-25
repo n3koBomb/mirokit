@@ -15,7 +15,15 @@ const state = { items: [], filter: params.get("category") || "all", query: (para
 search.value = state.query;
 sort.value = state.sort;
 let restoring = true;
+// Only defer restoration until the archive has rendered. Same-page jumps
+// then use the browser's per-entry positions like the rest of the site.
 history.scrollRestoration = "manual";
+document.addEventListener("mirokit:navigate", ({ detail: { target } }) => {
+  if (target) {
+    restoring = false;
+    history.scrollRestoration = "auto";
+  }
+});
 const scrollKey = () => `mirokitNewsScroll:${location.pathname}${location.search}`;
 let savedScroll = Number(history.state?.newsScroll) || 0;
 try { savedScroll = Number(sessionStorage.getItem(scrollKey())) || savedScroll; } catch { /* history state still works */ }
@@ -26,12 +34,16 @@ function rememberScroll() {
   try { sessionStorage.setItem(scrollKey(), String(window.scrollY)); } catch { /* history state still works */ }
 }
 async function restoreScroll() {
-  if (!savedScroll) { restoring = false; return; }
+  if (!savedScroll) { restoring = false; history.scrollRestoration = "auto"; return; }
   await Promise.race([
     Promise.allSettled([...document.querySelectorAll("#newsFeatured img")].map((img) => img.decode())),
     new Promise((resolve) => setTimeout(resolve, 3000)),
   ]);
-  requestAnimationFrame(() => requestAnimationFrame(() => { window.scrollTo({ top: savedScroll, behavior: "instant" }); restoring = false; }));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (restoring) window.scrollTo({ top: savedScroll, behavior: "instant" });
+    restoring = false;
+    history.scrollRestoration = "auto";
+  }));
 }
 function writeUrl() {
   const url = new URL(location.href);
@@ -126,6 +138,6 @@ clear.addEventListener("click", () => { state.query = ""; state.filter = "all"; 
 retry.addEventListener("click", load);
 document.addEventListener("mirokit:languagechange", render);
 window.addEventListener("pagehide", rememberScroll);
-window.addEventListener("pageshow", (event) => { if (event.persisted) restoreScroll(); });
+window.addEventListener("pageshow", (event) => { if (event.persisted) { restoring = true; restoreScroll(); } });
 document.addEventListener("click", (event) => { if (event.target.closest("a[href]")) rememberScroll(); }, { capture: true });
 load();

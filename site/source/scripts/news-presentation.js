@@ -1,3 +1,4 @@
+import { newsImages } from "./image-variants.js";
 import { serviceHost, publicMediaUrl } from "./service-urls.js";
 
 // Shared by the public browser views and the Worker's article renderer.
@@ -140,9 +141,13 @@ export function newsImageKind(item, lang, cover = false) {
   return item.category === "photo" || item.category === "interview" ? "photo" : "poster";
 }
 
-export function newsImage(item, lang, eager = false, kind = "", origin) {
-  const source = newsMedia(item.image, origin);
-  return `<span class="nw-media${source ? "" : " is-missing"}${kind ? ` nw-image--${escapeNews(kind)}` : ""}">${source ? `<img src="${escapeNews(source)}" alt="${escapeNews(newsText(item, "alt", lang))}" loading="${eager ? "eager" : "lazy"}" decoding="async" />` : ""}<span class="nw-image-fallback"${source ? " hidden" : ""}>${escapeNews(NEWS_COPY[lang].noImage)}</span></span>`;
+export function newsImage(item, lang, eager = false, kind = "", origin, slide = false) {
+  const match = /^(?:\.\/|\/)?public\/assets\/images\/news\/([^/]+\.png)$/.exec(item.image);
+  const variants = match && newsImages[match[1]];
+  const variant = variants?.[kind ? 1600 : slide || eager ? 960 : 480];
+  const source = newsMedia(variant?.src || item.image, origin);
+  const dimensions = variant ? ` width="${variant.width}" height="${variant.height}"` : "";
+  return `<span class="nw-media${source ? "" : " is-missing"}${kind ? ` nw-image--${escapeNews(kind)}` : ""}">${source ? `<img ${slide ? "data-slide-src" : "src"}="${escapeNews(source)}"${dimensions} alt="${escapeNews(newsText(item, "alt", lang))}" loading="${eager ? "eager" : "lazy"}" decoding="async" />` : ""}<span class="nw-image-fallback"${source ? " hidden" : ""}>${escapeNews(NEWS_COPY[lang].noImage)}</span></span>`;
 }
 
 export function newsCard(item, lang, featured = false, origin) {
@@ -250,6 +255,6 @@ export function installNewsImageFallback(root = document) {
   root.querySelectorAll(".nw-media img").forEach((img) => {
     const failed = () => { img.hidden = true; img.parentElement.classList.add("is-missing"); img.parentElement.querySelector(".nw-image-fallback").hidden = false; };
     img.addEventListener("error", failed, { once: true });
-    if (img.complete && !img.naturalWidth) failed();
+    if (img.hasAttribute("src") && img.complete && !img.naturalWidth) failed();
   });
 }

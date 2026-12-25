@@ -13,17 +13,13 @@
   }
 
   function select(index) {
-    activate(index);
-    const hash = `#${panels[index].id}`;
-    if (window.location.hash !== hash) window.history.pushState(null, "", hash);
+    window.mirokitNavigate(panels[index].id, undefined, false);
   }
 
-  function syncLocation() {
-    // Contents links such as #privacy-6 must also select the Russian document.
-    const target = document.getElementById(window.location.hash.slice(1));
-    const index = panels.findIndex((panel) => target && panel.contains(target));
+  document.addEventListener("mirokit:navigate", ({ detail: { target } }) => {
+    const index = panels.findIndex((panel) => panel.contains(target));
     activate(index < 0 ? 0 : index);
-  }
+  });
 
   tabs.forEach((tab, index) => {
     tab.addEventListener("click", () => select(index));
@@ -39,8 +35,4 @@
       tabs[next].focus();
     });
   });
-
-  window.addEventListener("hashchange", syncLocation);
-  window.addEventListener("popstate", syncLocation);
-  syncLocation();
 })();

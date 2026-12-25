@@ -1,6 +1,5 @@
 /* Homepage news and partner strip. Scoped overrides keep legacy landing styles
-   and the separate news/partner pages intact. Important declarations bridge
-   the older palette guards in style.css. */
+   and the separate news/partner pages intact. The theme rules load before this file. */
 body #news a.news-card-full {
 	color: inherit;
 	text-decoration: none;
@@ -25,6 +24,7 @@ body #hero .hero-arrow::before {
 }
 
 body #hero .landing-deck {
+	scroll-margin-top: var(--nav-h);
 	--bld: var(--theme-text-primary);
 	--miro-mid-blue: var(--theme-text-secondary);
 	--deck-accent: #a32135;
@@ -156,7 +156,7 @@ body #hero .landing-deck .news-rotator {
 	min-height: 0;
 }
 
-body #hero .landing-deck .news-slide {
+body #hero .landing-deck .news-slide:not([hidden]) {
 	display: grid;
 	--news-column-gap: clamp(24px, 2.8vw, 40px);
 	position: relative;

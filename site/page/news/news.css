@@ -19,13 +19,13 @@ body.news-page:not(.theme-dark) .nw-kicker { color: #a32135; }
 .nw-filters { display: flex; flex: 1 1 26rem; min-width: 0; flex-wrap: wrap; gap: 6px; }
 .nw-filters button, .nw-results button, .nw-load-state button { min-height: 44px; max-width: 100%; overflow-wrap: anywhere; padding: .5em .875em; border: 0; border-radius: 6px; background: transparent; color: var(--theme-link); cursor: pointer; }
 .nw-filters button.is-active { background: var(--theme-surface-3); color: var(--theme-text-primary); font-weight: 700; }
-.nw-search { display: flex; flex: 1 1 13rem; min-width: 0; align-items: center; gap: 10px; max-width: 20rem; min-height: 44px; padding: 8px 12px; border: 1px solid var(--theme-border-strong); border-radius: 6px; background: var(--theme-surface-input); color: var(--theme-text-secondary); }
+.nw-search { display: flex; flex: 1 1 13rem; min-width: 0; align-items: center; gap: 10px; max-width: 20rem; min-height: 44px; padding: 8px 12px; border: 1px solid var(--theme-control-border); border-radius: 6px; background: var(--theme-surface-input); color: var(--theme-text-secondary); }
 .nw-search input { width: 100%; min-width: 0; border: 0; background: transparent; color: var(--theme-text-primary); }
 .nw-search input::placeholder { color: var(--theme-text-secondary); opacity: 1; }
 .nw-search:focus-within { outline: 3px solid var(--theme-focus); outline-offset: 2px; }
 .news-page .nw-search input:focus-visible { outline: 0; }
 .nw-sort { min-width: 0; max-width: 100%; }
-.nw-sort select { max-width: 100%; min-height: 44px; padding: 8px; border: 1px solid var(--theme-border-strong); border-radius: 6px; background: var(--theme-surface-input); color: var(--theme-text-primary); }
+.nw-sort select { max-width: 100%; min-height: 44px; padding: 8px; border: 1px solid var(--theme-control-border); border-radius: 6px; background: var(--theme-surface-input); color: var(--theme-text-primary); }
 .nw-results { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; color: var(--theme-text-secondary); font-size: .9rem; }
 .nw-results p { margin: 0; }
 .nw-load-state { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 24px; color: var(--theme-text-secondary); }

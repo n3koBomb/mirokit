@@ -41,12 +41,14 @@ function pageShell({ url, lang, item, related = [], status = 200 }) {
     <link rel="icon" href="/public/favicon/favicon.ico" />
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-    <link rel="stylesheet" href="/source/style/style.css" /><link rel="stylesheet" href="/source/style/subpage.css" /><link rel="stylesheet" href="/page/news/news.css" /><link rel="stylesheet" href="/source/style/news-extra.css" /><link rel="stylesheet" href="/page/news/article.css" /><link rel="stylesheet" href="/source/style/news-shared.css" />
+    <link rel="stylesheet" href="/source/style/style.css" />
+    <link rel="stylesheet" href="/source/style/theme.css" /><link rel="stylesheet" href="/source/style/subpage.css" /><link rel="stylesheet" href="/page/news/news.css" /><link rel="stylesheet" href="/source/style/news-extra.css" /><link rel="stylesheet" href="/page/news/article.css" /><link rel="stylesheet" href="/source/style/news-shared.css" />
   </head><body class="news-page news-article-page">
     <a class="nw-skip" href="#newsArticle">${escapeNews(copy.article)}</a>
     <header class="subpage-header"><a class="subpage-brand" href="/" aria-label="MIRoKIT"><img src="/public/assets/brand/miroKit_logo_full-1.png" alt="MIRoKIT" width="144" height="48" /></a><a class="subpage-home" href="/news/?lang=${lang}" data-news-index>${escapeNews(copy.news)}</a><div class="subpage-actions"><button class="subpage-theme" type="button" data-theme-toggle aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-toggle-label" data-key="theme_dark">Dark</span></button><select class="subpage-lang" data-lang-select aria-label="Language" data-i18n-attrs="aria-label:language_selector"><option value="de">DE</option><option value="en">EN</option><option value="ru">RU</option></select></div></header>
     <main class="nw-main" id="newsArticle" tabindex="-1">${body}</main>
     <script type="application/json" id="newsArticleData">${jsonScript({ item, related, status, lang })}</script>
+    <script src="/source/scripts/navigation.js"></script>
     <script src="/source/scripts/language.js"></script><script src="/source/scripts/subpage.js"></script><script type="module" src="/page/news/article.js"></script>
   </body></html>`;
 }

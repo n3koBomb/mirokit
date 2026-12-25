@@ -1,5 +1,5 @@
 body.status-page { --st-bg: #f5f8ff; --st-paper: #fff; --st-ink: #102748; --st-muted: #526782; --st-line: #dbe4f3; --st-soft: #eaf0ff; --st-accent: #155be6; --st-good: #147454; --st-warn: #9b4e0b; margin: 0; padding: 0; display: block; background: var(--st-bg); color: var(--st-ink); font-family: Rubik, sans-serif; }
-body.status-page.theme-dark { --st-bg: #0b1427; --st-paper: #14223b; --st-ink: #eef4ff; --st-muted: #a8bad5; --st-line: #2d4160; --st-soft: #1c3052; --st-accent: #8cb7ff; --st-good: #72ddb3; --st-warn: #ffbd7c; }
+body.status-page.theme-dark { color-scheme: dark; --st-bg: #0b1427; --st-paper: #14223b; --st-ink: #eef4ff; --st-muted: #a8bad5; --st-line: #2d4160; --st-soft: #1c3052; --st-accent: #8cb7ff; --st-good: #72ddb3; --st-warn: #ffbd7c; }
 .status-page::before, .status-page::after { display: none; }
 .status-page [hidden] { display: none !important; }
 .status-page * { box-sizing: border-box; }
@@ -11,11 +11,11 @@ body.status-page.theme-dark { --st-bg: #0b1427; --st-paper: #14223b; --st-ink: #
 .st-heading h1 { font: 800 clamp(1.875rem, 1.5rem + 2vw, 3.25rem)/1.15 Montserrat, sans-serif; letter-spacing: -.04em; max-width: 760px; margin: 14px 0; }
 .st-heading p:not(.st-kicker), .st-explanation { color: var(--st-muted); line-height: 1.75; }
 .st-host { background: var(--st-soft); border-radius: 20px; padding: 9px 14px; font-size: 12px; white-space: nowrap; }
-.st-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--st-line); padding-bottom: 20px; }
-.st-switch { display: flex; flex-wrap: wrap; gap: 6px; background: var(--st-soft); padding: 5px; border-radius: 15px; }
+.st-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--st-line); padding-bottom: 20px; }
+.st-switch { max-width: 100%; display: flex; flex-wrap: wrap; gap: 6px; background: var(--st-soft); padding: 5px; border-radius: 15px; }
 .st-switch a { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 10px 18px; border-radius: 11px; color: var(--st-muted); text-decoration: none; font-weight: 500; }
-.st-switch a[aria-current="page"] { background: var(--st-paper); color: var(--st-accent); box-shadow: 0 2px 8px #10274812; }
-.st-button { min-height: 44px; padding: 10px 18px; border: 1px solid var(--st-line); border-radius: 12px; background: var(--st-paper); color: var(--st-ink); font: inherit; cursor: pointer; }
+.st-switch a[aria-current="page"] { text-decoration: underline; text-underline-offset: .2em; background: var(--st-paper); color: var(--st-accent); box-shadow: 0 2px 8px #10274812; }
+.st-button { max-width: 100%; overflow-wrap: anywhere; min-height: 44px; padding: 10px 18px; border: 1px solid var(--st-line); border-radius: 12px; background: var(--st-paper); color: var(--st-ink); font: inherit; cursor: pointer; }
 .st-button:disabled { opacity: .6; cursor: wait; }
 .st-notice { color: var(--st-warn); line-height: 1.6; min-height: 1.6em; }
 .st-banner { display: flex; align-items: center; gap: 20px; padding: 28px; border: 1px solid var(--st-line); border-radius: 20px; background: var(--st-paper); margin-bottom: 24px; }
@@ -52,15 +52,15 @@ body.status-page.theme-dark { --st-bg: #0b1427; --st-paper: #14223b; --st-ink: #
 .st-row span:last-child { flex-shrink: 0; font-variant-numeric: tabular-nums; }
 .st-empty { color: var(--st-muted); padding: 18px 0; }
 .st-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; border-top: 1px solid var(--st-line); padding-top: 24px; color: var(--st-muted); font-size: 12px; }
-.st-skip { position: fixed; top: -80px; left: 16px; z-index: 100; background: var(--st-paper); padding: 14px; }
-.st-skip:focus { top: 10px; }
+.st-skip { position: fixed; top: 0; transform: translateY(-100%); left: 16px; z-index: 100; background: var(--st-paper); padding: 14px; }
+.st-skip:focus { top: 10px; transform: none; }
 .st-table-wrap { overflow: auto; }
 .st-table { border-collapse: collapse; width: 100%; font-size: 13px; }
 .st-table th, .st-table td { text-align: left; padding: 14px 10px; border-bottom: 1px solid var(--st-line); white-space: nowrap; }
 .st-table td:nth-child(2) { white-space: normal; min-width: 160px; overflow-wrap: anywhere; }
 .st-login { display: flex; align-items: end; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; }
 .st-login label { min-width: 0; max-width: 100%; display: grid; gap: 8px; }
-.st-login input { min-width: 0; width: 100%; min-height: 44px; border: 1px solid var(--st-line); border-radius: 10px; padding: 10px; font: inherit; color: var(--st-ink); background: var(--st-paper); }
+.st-login input { min-width: 0; width: 100%; min-height: 44px; border: 1px solid var(--st-muted); border-radius: 10px; padding: 10px; font: inherit; color: var(--st-ink); background: var(--st-paper); }
 .st-diagnostics { margin-top: 32px; }
 .st-diagnostics h2 { font-size: 24px; }
 .st-diagnostics h3 { margin-top: 28px; }
@@ -69,4 +69,4 @@ body.status-page.theme-dark { --st-bg: #0b1427; --st-paper: #14223b; --st-ink: #
 .st-diagnostic-metrics span { color: var(--st-muted); font-size: 12px; }
 .st-diagnostic-metrics strong { font-size: 30px; margin: 12px 0 0; }
 @media (max-width: 700px) { .st-diagnostic-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 700px) { .st-heading { flex-direction: column; gap: 8px; } .st-metrics { grid-template-columns: 1fr; gap: 0; } .st-breakdowns { grid-template-columns: 1fr; gap: 0; } .st-provider { align-items: flex-start; flex-direction: column; gap: 12px; } .st-toolbar { align-items: stretch; flex-direction: column; } .st-switch a { flex: 1; justify-content: center; padding: 10px; } .st-chart { gap: 3px; } .st-card { padding: 20px; } }
+@media (max-width: 700px) { .st-heading { flex-direction: column; gap: 8px; } .st-metrics { grid-template-columns: 1fr; gap: 0; } .st-breakdowns { grid-template-columns: 1fr; gap: 0; } .st-provider { align-items: flex-start; flex-direction: column; gap: 12px; } .st-toolbar { align-items: stretch; flex-direction: column; } .st-switch a { flex: 1 1 max-content; min-width: 0; overflow-wrap: anywhere; justify-content: center; padding: 10px; } .st-chart { gap: 3px; } .st-card { padding: 20px; } }

@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/source/style/style.css" />
+  <link rel="stylesheet" href="/source/style/theme.css" />
   <link rel="stylesheet" href="interviews.css" />
   <link rel="stylesheet" href="/source/style/subpage.css" />
 </head>
@@ -35,18 +36,17 @@
 
     <section class="iv-tab-panel iv-section is-active" id="interviewConversations" role="tabpanel" aria-labelledby="interviewConversationsTab" data-interview-panel="conversations" tabindex="-1">
       <div class="iv-section-heading">
-        <div><span class="iv-kicker" data-iv-key="videos_kicker">THE INTERVIEW ARCHIVE</span><h2 id="interviewVideosTitle" data-iv-key="videos_title">Listen to the people behind MIRoKIT</h2><p data-iv-key="videos_text">Stories from participants, partners and the people who help the project grow.</p></div>
-        <span class="iv-section-mark" aria-hidden="true">01</span>
+        <div><span class="iv-kicker" data-iv-key="videos_kicker">THE INTERVIEW ARCHIVE</span><h2 id="interviewVideosTitle" data-iv-key="videos_title">Interviews with authors and experts</h2><p data-iv-key="videos_text">Stories from participants, partners and the people who help the project grow.</p></div>
       </div>
-      <div class="iv-status" id="interviewStatus" role="status" aria-live="polite"><span data-iv-key="no_interviews">The interview archive is ready for its first published conversation.</span></div>
+      <div class="iv-status" id="interviewStatus" role="status" aria-live="polite"><span data-iv-key="loading">Loading interviews…</span></div>
       <div class="iv-video-grid" id="interviewVideoGrid" aria-busy="true"></div>
+      <button id="interviewRetry" type="button" class="btn-primary" data-key="op_library_retry" hidden>Try again</button>
       <noscript><p class="iv-empty" data-iv-key="no_script">Please enable JavaScript to watch the interviews.</p></noscript>
     </section>
 
     <section class="iv-tab-panel iv-section iv-materials" id="interviewMaterials" role="tabpanel" aria-labelledby="interviewMaterialsTab" data-interview-panel="materials" hidden tabindex="-1">
       <div class="iv-section-heading">
         <div><span class="iv-kicker" data-iv-key="materials_kicker">READ · DOWNLOAD · SHARE</span><h2 id="interviewMaterialsTitle" data-iv-key="materials_title">Materials around the conversation</h2><p data-iv-key="materials_text">Useful documents for participants, partners and media. More interview materials can be added here as the archive grows.</p></div>
-        <span class="iv-section-mark" aria-hidden="true">02</span>
       </div>
       <nav class="iv-material-tabs" role="tablist" aria-label="Interview material sections" data-iv-aria="materials_label">
         <button class="is-active" id="interviewDocumentsTab" type="button" role="tab" aria-selected="true" aria-controls="interviewDocuments" data-material-tab="documents"><span aria-hidden="true">▤</span><span data-iv-key="material_tab_documents">Documents</span></button>
@@ -78,6 +78,7 @@
 
     <footer class="iv-footer"><div><span class="iv-kicker" data-iv-key="footer_kicker">MIRoKIT / DIALOGUE</span><h2 data-iv-key="footer_title">Every voice can open a new door.</h2></div><a class="iv-footer-link" href="/#contact" data-iv-key="footer_cta">Share a story ↗</a></footer>
   </main>
+  <script src="/source/scripts/navigation.js"></script>
   <script src="/source/scripts/language.js"></script>
   <script type="module" src="interviews.js"></script>
 </body>
