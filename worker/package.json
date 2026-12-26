@@ -18,7 +18,7 @@
     "test:homepage": "npm run build && node scripts/check-home.mjs"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "1.11.1",
+    "@cloudflare/vitest-plugin": "1.13.2",
     "@fontsource-variable/caveat": "6.0.0",
     "@fontsource-variable/montserrat": "6.0.0",
     "@fontsource-variable/rubik": "6.0.0",
