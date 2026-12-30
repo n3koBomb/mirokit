@@ -1,10 +1,10 @@
 
 /**
  * MIRoKIT contact / league receipt. Dependency-free ES module.
- * Replace the existing RECEIPT_COPY and sendContactReceipt with this module.
- * Keep the existing call after the moderator email has been accepted.
  * All rendered content is fixed copy; submitted content is never included.
  */
+const RECEIPT_FROM = "no-reply@mirokit.com";
+
 const RECEIPT_COPY = {
   de: {
     contactSubject: "MIRoKIT · Deine Nachricht ist angekommen",
@@ -12,7 +12,7 @@ const RECEIPT_COPY = {
     greeting: "Hallo!",
     contact: "Vielen Dank für deine Nachricht. Sie ist bei uns angekommen und wird in Kürze von unseren Moderatoren bearbeitet.",
     league: "Vielen Dank für deine Anfrage an die MIRoKIT-Liga. Sie ist bei uns angekommen und wird in Kürze von unseren Moderatoren bearbeitet.",
-    note: "Dies ist eine automatische Eingangsbestätigung.",
+    note: "Dies ist eine automatische Eingangsbestätigung. Bitte antworte nicht auf diese E-Mail.",
     closing: "Dein MIRoKIT-Team",
     tagline: "Dialog. Spiel. Kreativität.",
     contactLabel: "Kontakt",
@@ -28,7 +28,7 @@ const RECEIPT_COPY = {
     greeting: "Hello!",
     contact: "Thank you for your message. We have received it, and our moderators will review it shortly.",
     league: "Thank you for your inquiry to the MIRoKIT League. We have received it, and our moderators will review it shortly.",
-    note: "This is an automatic acknowledgment of receipt.",
+    note: "This is an automatic acknowledgment of receipt. Please do not reply to this email.",
     closing: "Your MIRoKIT team",
     tagline: "Dialogue. Play. Creativity.",
     contactLabel: "Contact",
@@ -44,7 +44,7 @@ const RECEIPT_COPY = {
     greeting: "Здравствуйте!",
     contact: "Спасибо за ваше сообщение. Мы получили его, и наши модераторы рассмотрят его в ближайшее время.",
     league: "Спасибо за ваше обращение в Лигу МИРоКИТ. Мы получили его, и наши модераторы рассмотрят его в ближайшее время.",
-    note: "Это автоматическое подтверждение получения сообщения.",
+    note: "Это автоматическое подтверждение получения сообщения. Пожалуйста, не отвечайте на это письмо.",
     closing: "Команда МИРоКИТ",
     tagline: "Диалог. Игра. Творчество.",
     contactLabel: "Контакт",
@@ -196,26 +196,52 @@ export function buildContactReceipt({ formType, language } = {}) {
 
 // Called only after the moderator email has been accepted by the mail service.
 // Keep submitted names, messages and links out of the automatic reply.
-export async function sendContactReceipt(env, { formType, language, senderEmail, mailFrom }) {
+export async function sendContactReceipt(env, { formType, language, senderEmail }) {
   // Wrangler .dev.vars values are strings: "false" must not count as truthy.
   // Keep the existing enabled behavior when no switch is configured.
   if (String(env.USE_SEND_EMAIL_RESPONSE ?? "true").trim().toLowerCase() !== "true") return;
 
   try {
-    if (!env.CONTACT_RECEIPT_EMAIL?.send) {
+    const apiKey = env.RESEND_API_KEY?.trim();
+    if (!apiKey && !env.CONTACT_RECEIPT_EMAIL?.send) {
       console.error("MIRoKIT contact receipt unavailable", { formType, code: "MISSING_BINDING" });
       return;
     }
 
     const { locale, subject, text, html } = buildContactReceipt({ formType, language });
-    const result = await env.CONTACT_RECEIPT_EMAIL.send({
-      to: senderEmail,
-      from: { email: mailFrom, name: "MIRoKIT" },
-      replyTo: { email: mailFrom, name: "MIRoKIT" },
+    const message = {
       subject,
       text,
       html,
       headers: { "Auto-Submitted": "auto-generated", "Content-Language": locale },
+    };
+    if (apiKey) {
+      // Only mirokit.com is verified with Resend, including for league and .ru requests.
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        redirect: "manual",
+        signal: AbortSignal.timeout(10000),
+        body: JSON.stringify({
+          ...message,
+          from: `MIRoKIT <${RECEIPT_FROM}>`,
+          to: [senderEmail],
+        }),
+      });
+      if (!response.ok) {
+        // Provider errors can contain private recipient details.
+        console.error("MIRoKIT contact receipt failed", { formType, code: `RESEND_HTTP_${response.status}` });
+        return;
+      }
+      const { id } = await response.json();
+      console.log("MIRoKIT contact receipt accepted", { formType, messageId: id });
+      return;
+    }
+
+    const result = await env.CONTACT_RECEIPT_EMAIL.send({
+      ...message,
+      to: senderEmail,
+      from: { email: RECEIPT_FROM, name: "MIRoKIT" },
     });
     console.log("MIRoKIT contact receipt sent", { formType, messageId: result.messageId });
   } catch (error) {

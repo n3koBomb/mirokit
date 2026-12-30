@@ -38,6 +38,9 @@
       }
     }
   ],
+  "send_email": [
+    { "name": "CONTACT_EMAIL", "remote": false }
+  ],
   "vars": {
       "ADMIN_AUTH_MODE": "password",
     "USE_SEND_EMAIL_RESPONSE": "false",

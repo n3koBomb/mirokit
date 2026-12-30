@@ -1833,6 +1833,7 @@ Object.assign(T.ru, { mail_subject: "Заявка МИРоКИТ", mail_name: "�
 Object.assign(T.en, { mail_subject: "MIRoKIT sign-up request", mail_name: "Name", mail_email: "Email", mail_message: "Message" });
 Object.assign(T.de, { mail_subject: "MIRoKIT-Anmeldung", mail_name: "Name", mail_email: "E-Mail", mail_message: "Nachricht" });
 
+Object.assign(T.ru, { formats: "Форматы", music: "Музыка" });
 Object.assign(T.en, { formats: "Formats", music: "Music", tag5: "from" });
 Object.assign(T.de, { formats: "Formate", music: "Musik", tag5: "ab" });
 
@@ -2402,6 +2403,7 @@ Object.assign(T.de, {
 Object.assign(T.ru, {
    "op_library_intro": "Десять направлений, множество идей. Откройте тему и вдохновляйтесь работами участников.",
    "op_library_home": "На главную",
+   "op_library_original": "Оригинал",
    "op_library_all": "Все темы",
    "op_media_navigation": "Тип материалов",
    "op_media_photos": "Фото",
@@ -2429,6 +2431,7 @@ Object.assign(T.ru, {
 Object.assign(T.en, {
    "op_library_intro": "Ten themes, countless ideas. Choose a topic and discover work from our creative community.",
    "op_library_home": "Back to home",
+   "op_library_original": "Original",
    "op_library_all": "All themes",
    "op_media_navigation": "Media type",
    "op_media_photos": "Photos",
@@ -2456,6 +2459,7 @@ Object.assign(T.en, {
 Object.assign(T.de, {
    "op_library_intro": "Zehn Themen, viele Ideen. Wähle ein Thema und entdecke die kreativen Arbeiten unserer Teilnehmenden.",
    "op_library_home": "Zur Startseite",
+   "op_library_original": "Original",
    "op_library_all": "Alle Themen",
    "op_media_navigation": "Medienart",
    "op_media_photos": "Fotos",
@@ -3047,8 +3051,11 @@ function setLang(lang) {
       const value = dictionary[element.dataset.key];
       if (value !== undefined && element.dataset.i18nMode === "text") {
          const textNode = [...element.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
-         if (textNode) textNode.textContent = ` ${value}`;
-         else element.append(document.createTextNode(value));
+         const beforeIcon = element.hasAttribute("data-text-first");
+         const text = beforeIcon ? `${value} ` : ` ${value}`;
+         if (textNode) textNode.textContent = text;
+         else if (beforeIcon) element.prepend(text);
+         else element.append(text);
       } else if (value !== undefined && !element.dataset.i18nAttr) element.innerHTML = value;
       if (value !== undefined && element.dataset.i18nAttr) element.setAttribute(element.dataset.i18nAttr, value);
    });
@@ -3070,19 +3077,32 @@ let languageRequest = 0;
 async function chooseLanguage(lang, initial = false) {
    if (!["de", "en", "ru"].includes(lang)) return;
    const request = ++languageRequest;
-   if (!T[lang] && window.mirokitLocales) {
-      try {
-         const response = await fetch(window.mirokitLocales[lang], { signal: AbortSignal.timeout(2500) });
-         if (!response.ok) throw new Error("Missing translation");
-         T[lang] = await response.json();
-      } catch {
-         if (request !== languageRequest) return;
-
-         if (initial) T.ru = {};
-         else { setLang(currentLang); return; }
+   if (window.mirokitLocales) {
+      // Only the first load needs a fallback. A failed switch keeps the current language.
+      const candidates = initial ? [lang, lang === "en" ? "de" : "en"] : [lang];
+      for (const candidate of candidates) {
+         if (!T[candidate]) {
+            try {
+               const response = await fetch(window.mirokitLocales[candidate], { signal: AbortSignal.timeout(2500) });
+               if (!response.ok) continue;
+               T[candidate] = await response.json();
+            } catch { continue; }
+         }
+         lang = candidate;
+         break;
+      }
+      if (!T[lang] && request === languageRequest) {
+         if (!initial) { if (T[currentLang]) setLang(currentLang); return; }
+         const retry = document.createElement("button");
+         retry.id = "localeRetry";
+         retry.textContent = "↻ Reload / Neu laden / Обновить";
+         retry.addEventListener("click", () => location.reload());
+         document.querySelector(".topbar").prepend(retry);
+         return;
       }
    }
    if (request !== languageRequest) return;
+   if (window.mirokitLocales) document.getElementById("localeRetry")?.remove();
    if (initial) { setLang(lang); return; }
    try {
       localStorage.setItem("mirokitLang", lang);

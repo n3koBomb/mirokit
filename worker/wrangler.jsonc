@@ -101,8 +101,7 @@
       {
          "name": "CONTACT_RECEIPT_EMAIL",
          "allowed_sender_addresses": [
-            "info@mirokit.com",
-            "info@mirokit.ru"
+            "no-reply@mirokit.com"
          ]
       }
    ],

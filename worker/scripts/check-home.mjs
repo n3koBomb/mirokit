@@ -1,7 +1,7 @@
 // Real Firefox, isolated profile, static build and deliberately unavailable APIs.
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
@@ -23,6 +23,8 @@ server.listen(0, "127.0.0.1");
 await once(server, "listening");
 const url = "http://127.0.0.1:" + server.address().port;
 const profile = mkdtempSync(join(tmpdir(), "mirokit-"));
+// Make the animation checks independent of the host desktop preference.
+writeFileSync(join(profile, "user.js"), 'user_pref("ui.prefersReducedMotion", 0);');
 const browser = spawn(process.env.FIREFOX || "firefox", ["--headless", "--no-remote",
   "--profile", profile, "--remote-debugging-port", "0", "about:blank"]);
 const timeout = setTimeout(() => browser.kill(), 30000);
@@ -63,14 +65,26 @@ try {
     }
     assert.fail(expression);
   }
+  const welcomed = 'localStorage.getItem("mirokitWelcomed")';
+  const introRequests = 'performance.getEntriesByType("resource").filter(e=>e.name.endsWith("/miroKit_introLoading_logo.svg")).length';
   for (const [width, height, lang] of [[1440, 900, "de"], [390, 844, "en"], [320, 760, "ru"]]) {
     await send("browsingContext.setViewport", { context, viewport: { width, height } });
     await send("browsingContext.navigate", { context, url: url + "/?lang=" + lang, wait: "complete" });
+    if (width === 1440) {
+      await until('document.querySelector(".welcome-globe")?.getAnimations().length === 1');
+      assert(await evaluate('getComputedStyle(document.querySelector(".welcome-globe")).pointerEvents === "none"'));
+      assert.equal(await evaluate(introRequests), 1);
+    }
     await evaluate("window.mirokitLanguageReady");
     await evaluate("document.fonts.ready.then(() => true)");
     await delay(300);
+    assert.equal(await evaluate(welcomed), "1");
+    if (width !== 1440) assert.equal(await evaluate(introRequests), 0);
     assert.equal(await evaluate("document.documentElement.lang"), lang);
     assert.equal(await evaluate("document.documentElement.scrollWidth"), width);
+    assert(await evaluate('document.title.length > 0 && document.querySelector("h1").textContent.trim().length > 0'));
+    assert(await evaluate('document.querySelector("[data-key=consent_required] a")?.pathname === "/page/privacyPolicy/"'));
+    assert(await evaluate('document.querySelector("[data-key=intro_scroll]").firstChild.nodeType === Node.TEXT_NODE'));
     assert(await evaluate('document.querySelector(".hero-image-frame img").naturalWidth > 0'));
     assert(await evaluate('!document.querySelector("#introLoader")'));
     await evaluate('document.querySelector(".theme-toggle").click()');
@@ -83,6 +97,12 @@ try {
     const bytes = resources.reduce((sum, [, size]) => sum + size, 0);
     console.log(width, lang, resources.length, "resources,", bytes, "bytes excluding HTML");
     assert(bytes < 1000000);
+    if (width === 1440) {
+      await until('!document.querySelector(".welcome-globe")');
+      await send("browsingContext.reload", { context, wait: "complete" });
+      assert.equal(await evaluate(introRequests), 0);
+      assert.equal(await evaluate(welcomed), "1");
+    }
     await evaluate('document.querySelector(".landing-deck").scrollIntoView({behavior:"instant"})');
     await until('document.querySelector(".news-slide:not([hidden]) img")?.naturalWidth > 0');
     assert.equal(await evaluate('[...document.querySelectorAll(".news-slide")].filter(s=>s.offsetHeight).length'), 1);
@@ -94,10 +114,16 @@ try {
     await evaluate('chooseLanguage("de")');
     assert.equal(await evaluate("document.documentElement.lang"), "de");
   }
+  await evaluate('localStorage.removeItem("mirokitWelcomed")');
   await send("browsingContext.navigate", { context, url: url + "/?lang=en#projects", wait: "complete" });
   await until('performance.getEntriesByType("resource").some(e=>e.name.endsWith("/api/v1/projects"))');
   assert.equal(await evaluate("history.state.destination.id"), "projects");
   await until('Math.abs(document.querySelector("#projects").getBoundingClientRect().top) < 120');
+  assert.equal(await evaluate(introRequests), 0);
+  assert.equal(await evaluate(welcomed), undefined);
+  await send("browsingContext.navigate", { context, url: url + "/?lang=de#hero", wait: "complete" });
+  await until('localStorage.getItem("mirokitWelcomed") === "1"');
+  assert.equal(await evaluate(introRequests), 1);
   socket.close();
 } finally {
   clearTimeout(timeout);

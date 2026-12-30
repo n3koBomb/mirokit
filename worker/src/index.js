@@ -3104,7 +3104,6 @@ const legacyWorker = {
 				formType,
 				language: meta?.language,
 				senderEmail,
-				mailFrom,
 			});
 			if (ctx?.waitUntil) {
 				ctx.waitUntil(receipt);

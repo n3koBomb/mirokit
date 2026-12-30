@@ -1,12 +1,13 @@
 import { escapeHtml, observeDeferredImages, partnerVariant, whenNear } from "./media.js";
 import { apiUrl } from "./service-urls.js";
+
 // One shared symbol is enough, even on a deep link to a later panel.
 let logos;
 function loadLogos() {
    logos ??= import("./section-logos.js").then(module => module.initializeSectionLogos())
       .catch(error => console.warn("Section logos could not be initialized", error));
 }
-for (const logo of document.querySelectorAll(".section-logo")) whenNear(logo, loadLogos);
+
 
 /* eslint-disable no-undef */
 /* The translation object and language switch live in language.js. */
@@ -205,27 +206,33 @@ async function loadRemotePartners() {
    }
 }
 
-observeDeferredImages();
-whenNear(document.querySelector("[data-news-rotator]"), () => {
-   const styles = document.querySelector('meta[name="news-styles"]');
-   if (styles) {
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = styles.content;
-      styles.replaceWith(link);
-   }
-   import("./home-news.js").catch(error => console.warn("News preview unavailable", error));
-}, 80);
-whenNear(document.getElementById("contact"), () => {
-   import("./contact-mail.js").catch(error => {
-      console.warn("Contact form unavailable", error);
-      const fallback = document.getElementById("contactFallback");
-      document.querySelectorAll("#contact .form-check-status").forEach(node => {
-         node.replaceChildren(fallback.content.cloneNode(true));
+// Empty translation slots change section positions. Observe only the populated layout.
+function observeSections() {
+   for (const logo of document.querySelectorAll(".section-logo")) whenNear(logo, loadLogos);
+   observeDeferredImages();
+   whenNear(document.querySelector("[data-news-rotator]"), () => {
+      const styles = document.querySelector('meta[name="news-styles"]');
+      if (styles) {
+         const link = document.createElement("link");
+         link.rel = "stylesheet";
+         link.href = styles.content;
+         styles.replaceWith(link);
+      }
+      import("./home-news.js").catch(error => console.warn("News preview unavailable", error));
+   }, 80);
+   whenNear(document.getElementById("contact"), () => {
+      import("./contact-mail.js").catch(error => {
+         console.warn("Contact form unavailable", error);
+         const fallback = document.getElementById("contactFallback");
+         document.querySelectorAll("#contact .form-check-status").forEach(node => {
+            node.replaceChildren(fallback.content.cloneNode(true));
+         });
       });
-   });
-}, 700);
-initDeferredWorldMap();
+   }, 700);
+   initDeferredWorldMap();
+}
+if (window.mirokitLanguageReady) window.mirokitLanguageReady.then(observeSections);
+else observeSections();
 
 themeToggles.forEach((toggle) => toggle.addEventListener("click", () => setTheme(currentTheme === "dark" ? "light" : "dark")));
 syncThemeControls();
@@ -279,21 +286,60 @@ if (footer && "ResizeObserver" in window) {
    }).observe(footer);
 }
 
-// A first-visit flourish in the header leaves the page interactive.
-function welcomeVisitor() {
+// Keep the real header and all controls available throughout the introduction.
+async function welcomeVisitor() {
    const logo = document.querySelector(".topbar .logo-placeholder");
-   if (!logo || history.state?.destination?.id || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+   const motion = matchMedia("(prefers-reduced-motion: reduce)");
+   const skip = () => {
+      const destination = history.state?.destination?.id || location.hash.slice(1);
+      return motion.matches || (destination && destination !== "hero");
+   };
+   if (!logo || !logo.animate || skip()) return;
+
+   const key = "mirokitWelcomed";
+   let storage;
+   for (const name of ["localStorage", "sessionStorage"]) {
+      try {
+         if (window[name].getItem(key)) return;
+         storage ??= window[name];
+      } catch { /* Storage may be disabled. */ }
+   }
+
+   const globe = new Image();
+   globe.className = "welcome-globe";
+   globe.alt = "";
+   globe.src = "/public/assets/brand/miroKit_introLoading_logo.svg";
    try {
-      if (localStorage.getItem("mirokitWelcomed")) return;
-      localStorage.setItem("mirokitWelcomed", "1");
+      await globe.decode();
    } catch { return; }
-   logo.animate?.([
-      { transform: "scale(.92) rotate(-5deg)" },
-      { transform: "scale(1.04) rotate(2deg)" },
-      { transform: "none" },
-   ], { duration: 720, easing: "ease-out" });
+   if (skip() || window.scrollY > 0) return;
+
+   document.body.append(globe);
+   const from = globe.getBoundingClientRect();
+   const to = logo.getBoundingClientRect();
+   const x = to.left + to.width * 0.18 - (from.left + from.width / 2);
+   const y = to.top + to.height / 2 - (from.top + from.height / 2);
+   const target = `translate(${x}px, ${y}px) scale(${to.height * 0.7 / from.width})`;
+   const animation = globe.animate([
+      { opacity: 0, transform: "scale(.6) rotate(-30deg)" },
+      { opacity: 1, transform: "scale(1.05) rotate(4deg)", offset: .24 },
+      { opacity: 1, transform: "none", offset: .48, easing: "cubic-bezier(.4,0,.2,1)" },
+      { opacity: 1, transform: target, offset: .9 },
+      { opacity: 0, transform: target },
+   ], { duration: 1200, fill: "both" });
+
+   try {
+      storage?.setItem(key, "1");
+   } catch {
+      try { sessionStorage.setItem(key, "1"); } catch { /* No persistent storage. */ }
+   }
+   try {
+      await animation.finished;
+   } finally {
+      globe.remove();
+   }
 }
-welcomeVisitor();
+welcomeVisitor().catch(error => console.warn("Welcome animation unavailable", error));
 
 const contactViews = [...document.querySelectorAll("[data-contact-view]")];
 

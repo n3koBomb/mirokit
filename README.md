@@ -123,7 +123,8 @@ API-Fehler lassen in einigen Ansichten gebündelte Inhalte stehen. Eine erfolgre
 | `SITE_MEDIA` | Uploads, Gallery-Metadaten und Online-Medien-Datensätze in R2 |
 | `CONTACT_FORM_RATE_LIMITER` | Kontaktbegrenzung; konfiguriert mit 5 Anfragen je 60 Sekunden pro Formulartyp/Client-Schlüssel |
 | `CONTACT_EMAIL`, `MAIL_TO` | Moderationsmail und Zielpostfach |
-| `CONTACT_RECEIPT_EMAIL` | Automatische Eingangsbestätigung an Besucher |
+| `RESEND_API_KEY` | Worker-Secret für Eingangsbestätigungen über Resend |
+| `CONTACT_RECEIPT_EMAIL` | Cloudflare-Bestätigung bei fehlendem Resend-Schlüssel |
 | `USE_SEND_EMAIL_RESPONSE` | Nur Eingangsbestätigung ein-/ausschalten |
 | `TURNSTILE_SECRET`, `TURNSTILE_HOSTNAMES` | Serverseitige Bot-Prüfung |
 | `ALLOWED_ORIGINS` | Exakte Website-Origins für Kontaktprüfung und öffentliche API-CORS |
@@ -135,6 +136,12 @@ API-Fehler lassen in einigen Ansichten gebündelte Inhalte stehen. Eine erfolgre
 Nach Annahme der Moderationsmail läuft die Eingangsbestätigung über `ctx.waitUntil()`; ohne Kontext wird auf sie gewartet. Die Vorlagen unterstützen Kontakt/Liga und RU/EN/DE, mit Rückfall RU. Eingegebene Namen, Texte und Links werden nicht übernommen. Fehler der Bestätigung ändern den Erfolg der angenommenen Anfrage nicht.
 
 `USE_SEND_EMAIL_RESPONSE=false` deaktiviert nur die Bestätigung. Nur der getrimmte, ohne Groß-/Kleinschreibung verglichene Wert `true` aktiviert sie; ein fehlender Wert gilt ebenfalls als aktiv. Leere oder andere Werte deaktivieren sie. Lokal ist `false` vorgegeben. Beide Produktions-Mailbindings begrenzen Absender; nur die Moderationsbindung hat eine feste Zieladresse. Tatsächliche Versandberechtigung und Zustellung müssen gegen den Account geprüft werden: [Cloudflare Send bindings](https://developers.cloudflare.com/email-service/configuration/send-bindings/).
+
+**Resend für beide Formulare** aktivierst du mit `npx wrangler secret put RESEND_API_KEY` im Verzeichnis `worker/` und dem Deployment des aktualisierten Workers. Den Schlüssel erst in der verdeckten Eingabe einfügen. Die lokale `.dev.vars` wird beim Deployment nicht übertragen. Ein gesetztes `USE_SEND_EMAIL_RESPONSE=false` deaktiviert auch Resend.
+
+Resend erhält die Empfängeradresse und die feste Vorlage in der gewählten Sprache. Beide Versandwege verwenden für Bestätigungen `no-reply@mirokit.com` ohne abweichende Antwortadresse. Ein Hinweis bittet darum, auf die automatische Nachricht nicht zu antworten. Ob Antworten zugestellt werden, hängt vom E-Mail-Routing ab. Die Moderationsmail läuft weiterhin über Cloudflare. Bei Resend-Fehlern erfolgt kein zweiter Versand über Cloudflare, um doppelte Bestätigungen zu vermeiden.
+
+**Ohne Resend-Schlüssel** gilt der bisherige Versandweg. **Cloudflare Workers Free** erlaubt den Versand nur an [im Konto verifizierte Zieladressen](https://developers.cloudflare.com/email-service/platform/changelog/). Zum Testen beider Formulare eine solche Adresse als Absender eintragen. Bei anderen Adressen erscheint im Worker-Log `MIRoKIT contact receipt failed` mit `E_RECIPIENT_PLAN_RESTRICTED`. Die Moderationsmail bleibt davon unberührt. Für Bestätigungen an beliebige Besucher benötigt Cloudflare Workers Paid und eine eingerichtete Versanddomain für die jeweilige Absenderadresse (`mirokit.com` bzw. `mirokit.ru`).
 
 ## Prüfungen und Betrieb
 

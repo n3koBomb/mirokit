@@ -6,24 +6,28 @@ Stand 26. Dezember 2026. Die Angaben beziehen sich auf den lokalen Arbeitsstand.
 
 | Änderung | Ausgangswert | Ergebnis |
 |---|---:|---:|
-| Blockierende Einführung | 5,48 s bis zur Freigabe am Desktop | 0 s erzwungene Wartezeit, Logo animiert 720 ms beim ersten Besuch |
+| Blockierende Einführung | 5,48 s bis zur Freigabe am Desktop | 0 s erzwungene Wartezeit, SVG animiert 1,2 s beim ersten Besuch |
 | Gruppenfoto | 2.276.614 B | 16.334 / 34.716 / 69.895 B als AVIF |
 | Kopfzeilenlogo | 323.348 B | 23.514 B |
 | Acht Logos im Partnerbereich der Startseite | 3.324.443 B | 122.394 B zusammen, Laden bei Annäherung |
 | Zwei Nachrichtenbilder | 5.614.193 B | 293.416 B für beide Vorschauen, Laden einzeln |
-| Lokale Stylesheets beim Start | 12 Dateien, 72.360 B gzip | 2 Dateien, 49.802 B gzip einschließlich Schriftdefinitionen |
-| Startskripte | 101.125 B gzip | 34.035 B gzip einschließlich größtem Sprachpaket |
+| Lokale Stylesheets beim Start | 12 Dateien, 72.360 B gzip | 2 Dateien, 49.864 B gzip einschließlich Schriftdefinitionen |
+| Startskripte | 101.125 B gzip | 34.639 B gzip einschließlich größtem Sprachpaket |
 | News, Partner und Projekte | 3 API-Aufrufe beim Start | 0 beim Start in den geprüften Ansichten |
 
 Die erste Bildkonvertierung mit Sharp 0.34.5 wurde wegen des Abhängigkeitsaudits verworfen. Die Ergebnisse stammen aus Sharp 0.35.6. Beim Test der verzögerten Bildauslieferung wurden ausgeblendete Nachrichten durch die Grid-Regel sichtbar. Die Regel gilt jetzt nur für den aktiven Beitrag. Die ursprüngliche E-Mail für die Formularhilfe bleibt in einer Vorlage verfügbar, falls das Kontaktmodul ausfällt.
 
 | Firefox, CSS-Pixel | Sprache | Ressourcen ohne HTML | Größe ohne HTTP-Kompression |
 |---|---|---:|---:|
-| 1440 × 900 | DE | 18 | 583.510 B |
-| 390 × 844 | EN | 18 | 544.632 B |
-| 320 × 760 | RU | 18 | 557.530 B |
+| 1440 × 900 | DE | 19 | 612.298 B |
+| 390 × 844 | EN | 18 | 546.180 B |
+| 320 × 760 | RU | 18 | 559.136 B |
 
-Das HTML umfasst zusätzlich 178.263 B. Die frühere Liste aus dem Wrangler-Protokoll enthielt keine externen Schriftdateien. Ein direkter Vergleich der gesamten Request-Zahlen wäre daher ungenau.
+Die erste Messung umfasst die SVG (27.240 B). Danach überspringt derselbe Browser die Animation mit `mirokitWelcomed=1`. Direkte Abschnittslinks und reduzierte Bewegung überspringen sie ohne Speicherung. Bei gesperrtem lokalem Speicher wird nach Möglichkeit der Sitzungsspeicher verwendet.
+
+Das HTML umfasst zusätzlich 147.678 B. Die frühere Liste aus dem Wrangler-Protokoll enthielt keine externen Schriftdateien. Ein direkter Vergleich der gesamten Request-Zahlen wäre daher ungenau.
+
+Die acht statischen Seiten beziehen die Texte der `data-key`-Elemente aus den Sprachdateien. Ohne JavaScript bleiben diese Elemente leer. Falls das erste Sprachpaket der Startseite ausfällt, versucht die Seite eine zweite Sprache.
 
 ## Pflege und Prüfung
 

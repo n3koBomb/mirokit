@@ -129,10 +129,13 @@ describe("contact receipt delivery", () => {
 		const receipt = env.CONTACT_RECEIPT_EMAIL.send.mock.calls[0][0];
 		expect(receipt).toMatchObject({
 			to: "visitor@example.org",
-			from: { email: "info@mirokit.com" },
-			replyTo: { email: "info@mirokit.com" },
+			from: { email: "no-reply@mirokit.com" },
 			headers: { "Auto-Submitted": "auto-generated", "Content-Language": language },
 		});
+		expect(receipt).not.toHaveProperty("replyTo");
+		const notice = { de: "Bitte antworte nicht", en: "Please do not reply", ru: "не отвечайте" }[language];
+		expect(receipt.text).toContain(notice);
+		expect(receipt.html).toContain(notice);
 		expect(receipt.subject).toContain(subject);
 		expect(receipt.text).toContain(moderators);
 		expect(receipt.html).toContain(`<html lang="${language}" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">`);
@@ -141,11 +144,56 @@ describe("contact receipt delivery", () => {
 		expect(env.CONTACT_EMAIL.send.mock.invocationCallOrder[0]).toBeLessThan(env.CONTACT_RECEIPT_EMAIL.send.mock.invocationCallOrder[0]);
 	});
 
+	it.each([
+		["main-contact", "contact", "mirokit.com", "de", "Deine Nachricht"],
+		["extra-contact", "league", "ligamirokit.ru", "en", "league inquiry"],
+		["extra-contact", "league", "mirokit.com", "ru", "Лигу"],
+	])("uses Resend after moderation for %s on action %s and host %s", async (formType, action, hostname, language, subject) => {
+		const env = { ...mailEnvironment(), RESEND_API_KEY: "test-key" };
+		vi.mocked(fetch)
+			.mockResolvedValueOnce(Response.json({ success: true, action, hostname }))
+			.mockResolvedValueOnce(Response.json({ id: "receipt-id" }));
+		const response = await worker.fetch(contactRequest({ formType, hostname, language }), env);
+		expect(response.status).toBe(200);
+		expect(fetch).toHaveBeenCalledTimes(2);
+		expect(env.CONTACT_EMAIL.send.mock.invocationCallOrder[0]).toBeLessThan(fetch.mock.invocationCallOrder[1]);
+		expect(env.CONTACT_RECEIPT_EMAIL.send).not.toHaveBeenCalled();
+		const [url, options] = fetch.mock.calls[1];
+		expect(url).toBe("https://api.resend.com/emails");
+		expect(options).toMatchObject({
+			method: "POST",
+			headers: { Authorization: "Bearer test-key", "Content-Type": "application/json" },
+		});
+		expect(JSON.parse(options.body)).toMatchObject({
+			from: "MIRoKIT <no-reply@mirokit.com>",
+			to: ["visitor@example.org"],
+			subject: expect.stringContaining(subject),
+			headers: { "Content-Language": language, "Auto-Submitted": "auto-generated" },
+			html: expect.stringContaining(`<html lang="${language}"`),
+			text: expect.stringContaining("https://mirokit.com/"),
+		});
+		expect(JSON.parse(options.body)).not.toHaveProperty("reply_to");
+		expect(options.body).not.toMatch(/Private|test-key|untrusted-page/);
+	});
+
+	it.each([429, 500, "timeout"])("keeps the accepted inquiry private and avoids duplicate sends on Resend %s", async (status) => {
+		const env = { ...mailEnvironment(), RESEND_API_KEY: "test-key" };
+		vi.mocked(fetch).mockResolvedValueOnce(Response.json({ success: true, action: "contact", hostname: "mirokit.com" }));
+		if (status === "timeout") fetch.mockRejectedValueOnce(new Error("visitor@example.org"));
+		else fetch.mockResolvedValueOnce(Response.json({ message: "visitor@example.org" }, { status }));
+		const response = await worker.fetch(contactRequest(), env);
+		expect(await response.json()).toEqual({ success: true });
+		expect(fetch).toHaveBeenCalledTimes(2);
+		expect(env.CONTACT_RECEIPT_EMAIL.send).not.toHaveBeenCalled();
+		expect(console.error).toHaveBeenCalledTimes(1);
+		expect(JSON.stringify(console.error.mock.calls)).not.toMatch(/visitor@example.org|test-key/);
+	});
+
 	it.each(["mirokit.com", "mirokit.ru", "ligamirokit.com", "ligamirokit.ru"])("uses the trusted sender for %s", async (hostname) => {
 		const env = mailEnvironment();
 		vi.mocked(fetch).mockResolvedValue(Response.json({ success: true, action: "contact", hostname }));
 		await worker.fetch(contactRequest({ hostname }), env);
-		expect(env.CONTACT_RECEIPT_EMAIL.send.mock.calls[0][0].from.email).toBe(hostname.endsWith(".ru") ? "info@mirokit.ru" : "info@mirokit.com");
+		expect(env.CONTACT_RECEIPT_EMAIL.send.mock.calls[0][0].from.email).toBe("no-reply@mirokit.com");
 	});
 
 	it.each([["en-US", "en"], [undefined, "ru"], ["fr", "ru"], ["constructor", "ru"], [{ invalid: true }, "ru"]])("normalizes receipt language %s", async (language, expected) => {
@@ -188,15 +236,15 @@ describe("contact receipt delivery", () => {
 		if (reason !== "moderator-delivery") expect(env.CONTACT_EMAIL.send).not.toHaveBeenCalled();
 	});
 
-	it.each(["missing-binding", "send-error"])("keeps the inquiry successful after receipt %s", async (reason) => {
+	it.each(["MISSING_BINDING", "E_DELIVERY_FAILED", "E_RECIPIENT_PLAN_RESTRICTED"])("keeps the inquiry successful after receipt error %s", async (code) => {
 		const env = mailEnvironment();
-		if (reason === "missing-binding") delete env.CONTACT_RECEIPT_EMAIL;
-		else env.CONTACT_RECEIPT_EMAIL.send.mockRejectedValue(Object.assign(new Error("Private recipient error"), { code: "E_DELIVERY_FAILED" }));
+		if (code === "MISSING_BINDING") delete env.CONTACT_RECEIPT_EMAIL;
+		else env.CONTACT_RECEIPT_EMAIL.send.mockRejectedValue(Object.assign(new Error("Private recipient error"), { code }));
 		const response = await worker.fetch(contactRequest(), env);
 		expect(response.status).toBe(200);
 		expect(await response.json()).toEqual({ success: true });
 		expect(env.CONTACT_EMAIL.send).toHaveBeenCalledTimes(1);
-		expect(console.error).toHaveBeenCalledWith(expect.stringContaining("receipt"), expect.objectContaining({ code: reason === "missing-binding" ? "MISSING_BINDING" : "E_DELIVERY_FAILED" }));
+		expect(console.error).toHaveBeenCalledWith(expect.stringContaining("receipt"), expect.objectContaining({ code }));
 		expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("Private recipient error");
 	});
 });

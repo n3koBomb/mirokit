@@ -6,3 +6,5 @@ ADMIN_AUTH_MODE=password
 # Automatic receipt to visitors only; moderator notifications still run.
 # true = send receipts, false = suppress receipts. Restart Wrangler after changes.
 USE_SEND_EMAIL_RESPONSE=false
+# Optional. Set as a Worker secret in production. Never commit a real key.
+RESEND_API_KEY=

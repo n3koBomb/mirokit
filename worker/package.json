@@ -31,5 +31,10 @@
     "subset-font": "2.10.0",
     "vitest": "5.1.2",
     "wrangler": "4.172.1"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "8.23.4"
+    }
   }
 }

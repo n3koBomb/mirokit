@@ -22,13 +22,13 @@
   <link rel="stylesheet" href="/source/style/news-shared.css" />
 </head>
 <body class="news-page">
-  <a class="nw-skip" href="#newsArchive" data-key="ga_skip">Skip to content</a>
+  <a class="nw-skip" href="#newsArchive" data-key="ga_skip"></a>
   <header class="subpage-header">
     <a class="subpage-brand" href="/" data-i18n-attrs="aria-label:op_library_home"><img src="/public/assets/brand/miroKit_logo_full-1.png" alt="MIRoKIT" width="144" height="48" /></a>
-    <a class="subpage-home" href="/"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span data-key="op_library_home">Back to home</span></a>
+    <a class="subpage-home" href="/"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span data-key="op_library_home"></span></a>
     <div class="subpage-actions">
-      <button class="subpage-theme" type="button" data-theme-toggle aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-toggle-label" data-key="theme_dark">Dark</span></button>
-      <label class="sr-only" for="newsLanguage" data-key="language_label">Language</label>
+      <button class="subpage-theme" type="button" data-theme-toggle aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-toggle-label" data-key="theme_dark"></span></button>
+      <label class="sr-only" for="newsLanguage" data-key="language_label"></label>
       <select class="subpage-lang" id="newsLanguage" data-lang-select data-i18n-attrs="aria-label:language_selector"><option value="ru">RU</option><option value="en">EN</option><option value="de">DE</option></select>
     </div>
   </header>
@@ -37,10 +37,10 @@
     <section aria-labelledby="newsArchiveTitle">
       <div class="nw-toolbar">
         <div class="nw-filters" id="newsFilters" role="group" data-i18n-attrs="aria-label:news_filter_label" aria-label="Filter news by category"></div>
-        <label class="nw-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span class="sr-only" data-key="news_search">Search news</span><input id="newsSearch" type="search" maxlength="200" data-i18n-attrs="placeholder:news_search" /></label>
-        <label class="nw-sort"><span class="sr-only" data-key="ga_sort">Sort by</span><select id="newsSort"><option value="newest" data-key="ga_newest">Newest first</option><option value="featured" data-key="ga_featured">Featured first</option><option value="title" data-key="ga_az">Title A–Z</option></select></label>
+        <label class="nw-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span class="sr-only" data-key="news_search"></span><input id="newsSearch" type="search" maxlength="200" data-i18n-attrs="placeholder:news_search" /></label>
+        <label class="nw-sort"><span class="sr-only" data-key="ga_sort"></span><select id="newsSort"><option value="newest" data-key="ga_newest"></option><option value="featured" data-key="ga_featured"></option><option value="title" data-key="ga_az"></option></select></label>
       </div>
-      <div class="nw-results"><p id="newsCount" role="status" aria-live="polite"></p><button id="newsClear" type="button" data-key="ga_clear" hidden>Clear search</button></div>
+      <div class="nw-results"><p id="newsCount" role="status" aria-live="polite"></p><button id="newsClear" type="button" data-key="ga_clear" hidden></button></div>
       <div class="nw-load-state" id="newsLoadState" role="status"><span id="newsLoadMessage"></span><button id="newsRetry" type="button" hidden>Try again</button></div>
       <div id="newsFeatured"></div>
       <div class="nw-grid" id="newsGrid" aria-busy="true"></div>
